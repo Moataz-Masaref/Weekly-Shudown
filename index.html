@@ -34,6 +34,9 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 <p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
 
 <style>
+.tabs{display:flex;gap:6px;margin:0 0 16px;border-bottom:2px solid var(--line)}
+.tabs button{background:transparent;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-2px;font-size:18px;padding:8px 22px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ac)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .steps .card{margin:0;display:flex;flex-direction:column;gap:10px}
 .steps h2{font-size:17px;margin:0}
@@ -41,6 +44,10 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:14px 0 0}
 .sw{display:inline-block;width:18px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:6px;border:1px solid #0002}
 </style>
+<div class="tabs" role="tablist">
+  <button role="tab" id="tabMV" data-m="MV" aria-selected="true">MV</button>
+  <button role="tab" id="tabLV" data-m="LV" aria-selected="false">LV</button>
+</div>
 <div class="steps">
   <div class="card">
     <h2>١. ملف الإكسيل (المهام)</h2>
@@ -48,14 +55,14 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
     <label class="file ghost">اختار ملف الإكسيل<input type="file" id="xIn" accept=".xlsx,.xlsm"></label>
   </div>
   <div class="card">
-    <h2>٢. جدول الأسبوع PDF</h2>
+    <h2 id="pH">٢. جدول الأسبوع MV</h2>
     <div class="st" id="pStat">ارفع ملف MV WEEK اللي جاي من الشركة.</div>
     <label class="file">اختار ملف الـ PDF<input type="file" id="pIn" accept="application/pdf,.pdf"></label>
   </div>
 </div>
 <div class="legend">
   <span><i class="sw" style="background:var(--y)"></i>إيصال / إحلال (بيتكتب جنبه اليوم والاستشاري والكود)</span>
-  <span><i class="sw" style="background:var(--p)"></i>فحص كيبل Test Cable</span>
+  <span id="lgP"><i class="sw" style="background:var(--p)"></i>فحص كيبل Test Cable</span>
   <span><i class="sw" style="background:var(--b)"></i>صيانة</span>
 </div>
 
@@ -177,9 +184,8 @@ const SS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = v => String(v ?? '').trim().replace(/\.0+$/, '');
 
-let excel = LS('mvw_excel');   // {name, at, rows:[{code,est,cons,nots}]}
+let excel = LS('mvw_excel2');   // {name, at, rows:[{code,est,cons,nots}]}
 let manual = LS('mvw_manual') || {};
-let pdfBytes = null, pdfName = '', found = [], week = '';
 
 /* ---------- Excel ---------- */
 function shortCons(s) {
@@ -225,13 +231,13 @@ function buildIndex(grid) {
   if (hi < 0) throw new Error('مش لاقي عمود "العنوان" في الشيت');
   const h = grid[hi].map(c => String(c || '').trim());
   const find = re => h.findIndex(c => re.test(c));
-  const ic = find(/الكود/), ie = find(/العنوان/), ik = find(/الاستشاري/), inn = find(/رقم\s*الفصل/);
+  const ic = find(/الكود/), ie = find(/العنوان/), ik = find(/الاستشاري/), inn = find(/رقم\s*الفصل/), it = find(/نوع\s*أمر/);
   if (ic < 0 || ik < 0) throw new Error('مش لاقي عمود الكود الداخلي أو الاستشاري');
   const rows = [];
   for (const r of grid.slice(hi + 1)) {
     if (!r) continue;
     const code = norm(r[ic]); if (!code) continue;
-    rows.push({code, est: norm(r[ie]), cons: shortCons(r[ik]), nots: inn < 0 ? [] : (String(r[inn] ?? '').match(/41\d{8}/g) || [])});
+    rows.push({code, type: it < 0 ? '' : String(r[it] ?? '').trim(), est: norm(r[ie]), cons: shortCons(r[ik]), nots: inn < 0 ? [] : (String(r[inn] ?? '').match(/41\d{8}/g) || [])});
   }
   return rows;
 }
@@ -246,22 +252,26 @@ $('xIn').addEventListener('change', async e => {
     const rows = buildIndex(await readXlsx(await f.arrayBuffer()));
     const d = new Date();
     excel = {name: f.name, at: `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`, rows};
-    SS('mvw_excel', excel); showExcel();
-    if (pdfBytes) await analyze();
+    SS('mvw_excel2', excel); showExcel();
+    refreshNotes(); render();
   } catch (err) { $('xStat').textContent = 'مش عارف أقرا الملف: ' + err.message; $('xStat').className = 'st err'; }
   e.target.value = '';
 });
 
 /* ---------- PDF analysis ---------- */
 function parseDate(s) {
-  const m = String(s).match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/); if (!m) return null;
-  let a = +m[1], b = +m[2]; const y = +m[3];
-  let mo = a, da = b; if (a > 12) { mo = b; da = a; }
+  const m = String(s).match(/(\d{1,2})([\/.\-])(\d{1,2})[\/.\-](\d{4})/); if (!m) return null;
+  const a = +m[1], b = +m[3], y = +m[4];
+  let mo = a, da = b;
+  if (m[2] === '.' || a > 12) { mo = b; da = a; }   // 21.11.2026 = يوم.شهر
   return new Date(y, mo - 1, da);
 }
 function lookup(est, notifi) {
   if (!excel) return [];
-  return excel.rows.filter(r => (est && r.est === est) || r.nots.includes(notifi));
+  const hits = excel.rows.filter(r => (est && r.est === est) || r.nots.includes(notifi));
+  // لو فيه أكتر من صف لنفس المقايسة: استبعد أمر العمل 801 واعتمد الكود التاني
+  if (hits.length > 1) { const keep = hits.filter(r => !/^\s*801\b/.test(r.type || '')); if (keep.length) return keep; }
+  return hits;
 }
 function noteFor(row) {
   const hits = lookup(row.est, row.notifi);
@@ -271,26 +281,46 @@ function noteFor(row) {
   return {text: `${cons} ${codes}`, miss: false};
 }
 
-async function pageRows(page) {
-  const [x0, y0, x1, y1] = page.view;
+/* كل جدول ليه أعمدته وطريقة تعليمه */
+const PROFILES = {
+  MV: {
+    label: 'MV WEEK', align: 'center',
+    heads: [['office',/^OFFICE$/],['notifi',/^NOTIFI/],['prim',/^PRIM$/],['fdr',/^FDR$/],['date',/^PLANNED/],['from',/^FROM$/],['to',/^TO$/],['desc',/^DESCRI/],['rq',/^RQSTD/],['gen',/^USE GEN/],['contr',/^CONTR$/],['est',/^CONSLT$/],['oper',/^OPER$/],['del',/^Affected|^Delivery/],['suf',/^SUF/]],
+    week: /Planned Outages\s*No\.?\s*(\d+)/i,
+    kind: r => /TEST\s*CABLE/i.test(r.desc) ? 'p' : /MAINT/i.test(r.rq) ? 'b' : 'y',
+  },
+  LV: {
+    label: 'LV WEEK', align: 'center',
+    heads: [['office',/^Office$/i],['notifi',/^NOTIF$/i],['ss',/^S\.S$/i],['loc',/^Location$/i],['date',/^SH-DATE/i],['from',/^T:ST/i],['to',/^T:END/i],['desc',/^SCHEME DESCRIPTION/i],['est',/^SCHEME$/i],['rq',/^REQUESTD/i],['sup',/^SUP$/i],['contr',/^CONSTRUCTION$/i],['oper',/^OPRT$/i]],
+    week: /PLANNED OUTAGE\s*#\s*(\d+)/i,
+    kind: r => /MAINT/i.test(r.rq) ? 'b' : 'y',
+  },
+};
+
+async function pageRows(page, P) {
   const tc = await page.getTextContent();
   const items = tc.items.filter(i => i.str && i.str.trim()).map(i => {
     const h = Math.abs(i.transform[3]) || i.height || 4;
     return {s: i.str.trim(), x: i.transform[4], w: i.width, cx: i.transform[4] + i.width / 2, cy: i.transform[5] + h * 0.35};
   });
-  const wk = items.map(i => i.s.match(/Planned Outages\s*No\.?\s*(\d+)/i)).find(Boolean);
+  const wk = items.map(i => i.s.match(P.week)).find(Boolean);
+  const nh = items.find(i => P.heads[1][1].test(i.s));
+  if (!nh) return {rows: [], week: wk?.[1]};
+  const headY = nh.cy;
   const H = {};
-  for (const [k, re] of [['office',/^OFFICE$/],['notifi',/^NOTIFI/],['prim',/^PRIM$/],['fdr',/^FDR$/],['date',/^PLANNED/],['from',/^FROM$/],['to',/^TO$/],['desc',/^DESCRI/],['rq',/^RQSTD/],['gen',/^USE GEN/],['contr',/^CONTR$/],['conslt',/^CONSLT$/],['oper',/^OPER$/],['del',/^Affected|^Delivery/],['suf',/^SUF/]]) {
-    const it = items.find(i => re.test(i.s)); if (it && !H[k]) H[k] = it;
+  for (const [k, re] of P.heads) { const it = items.find(i => Math.abs(i.cy - headY) < 2.5 && re.test(i.s)); if (it) H[k] = it; }
+  if (!H.notifi || !H.contr || !H.est) return {rows: [], week: wk?.[1]};
+  let colOf;
+  if (P.align === 'center') {
+    const heads = Object.entries(H).map(([k, i]) => ({k, c: i.cx}));
+    if (H.rq && H.gen) heads.push({k: 'type', c: (H.rq.x + H.rq.w + H.gen.x) / 2});
+    colOf = it => heads.reduce((best, h) => Math.abs(h.c - it.cx) < Math.abs(best.c - it.cx) ? h : best).k;
+  } else {
+    const st = Object.entries(H).map(([k, i]) => ({k, x: i.x})).sort((a, b) => a.x - b.x);
+    colOf = it => { let k = st[0].k; for (const h of st) if (it.x >= h.x - 3) k = h.k; return k; };
   }
-  if (!H.notifi || !H.contr || !H.conslt) return {rows: [], week: wk?.[1]};
-  const heads = Object.entries(H).map(([k, i]) => ({k, c: i.cx}));
-  if (H.rq && H.gen) heads.push({k: 'type', c: (H.rq.x + H.rq.w + H.gen.x) / 2});
-  heads.sort((a, b) => a.c - b.c);
-  const colOf = x => heads.reduce((best, h) => Math.abs(h.c - x) < Math.abs(best.c - x) ? h : best).k;
-  const headY = H.notifi.cy;
 
-  // render to find table lines
+  // رسم الصفحة عشان نلاقي خطوط الجدول
   const S = 3, vp = page.getViewport({scale: S});
   const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
   const ctx = cv.getContext('2d', {willReadFrequently: true});
@@ -301,62 +331,86 @@ async function pageRows(page) {
   const toPx = (x, y) => vp.convertToViewportPoint(x, y).map(Math.round);
   const toPdf = (px, py) => vp.convertToPdfPoint(px, py);
 
-  const notis = items.filter(i => /^41\d{8}$/.test(i.s) && colOf(i.cx) === 'notifi' && i.cy < headY - 2).sort((a, b) => b.cy - a.cy);
+  const notis = items.filter(i => /^41\d{8}$/.test(i.s) && colOf(i) === 'notifi' && i.cy < headY - 2).sort((a, b) => b.cy - a.cy);
   if (!notis.length) return {rows: [], week: wk?.[1]};
-  const officeX = Math.min(...items.filter(i => colOf(i.cx) === 'office' && i.cy < headY - 2).map(i => i.x));
-  // left border
+  const body = items.filter(i => i.cy < headY - 2 && i.cy > notis[notis.length - 1].cy - 6);
+  const officeX = Math.min(...body.filter(i => colOf(i) === 'office').map(i => i.x));
   const [sx, sy] = toPx(officeX - 0.6, notis[0].cy);
-  let bx = sx; while (bx > 0 && !dark(bx, sy)) bx--;
-  const borderX = bx > 0 ? toPdf(bx, sy)[0] : officeX - 3;
-  const [scanX] = toPx((borderX + officeX) / 2, 0);
+  let bx = sx; const stop = toPx(officeX - 14, 0)[0];
+  while (bx > stop && !dark(bx, sy)) bx--;
+  const borderX = bx > stop ? toPdf(bx, sy)[0] : officeX - 2.5;
+  const [scanX] = toPx(Math.max(borderX, officeX - 2.5) + 0.8, 0);
   const lines = [];
   for (let py = 0, run = -1; py <= cv.height; py++) {
     const d = py < cv.height && dark(scanX, py);
     if (d && run < 0) run = py;
     if (!d && run >= 0) { if (py - run < 4 * S) lines.push(toPdf(scanX, (run + py - 1) / 2)[1]); run = -1; }
   }
-  // right border along the first data line
-  const [, ly] = toPx(0, lines.filter(l => l < headY).sort((a, b) => b - a)[0] ?? notis[0].cy + 4);
-  const [bxp] = toPx(borderX, 0);
-  let rx = bxp, gap = 0;
-  for (let px = bxp; px < W; px++) { const d = dark(px, ly) || dark(px, ly - 1) || dark(px, ly + 1); if (d) { rx = px; gap = 0; } else if (++gap > 4 * S) break; }
-  let rightX = toPdf(rx, ly)[0];
-  if (rightX - borderX < 200) rightX = Math.max(...Object.values(H).map(i => i.x + i.w)) + 8;
+  // الحافة اليمين
+  let rightX = 0;
+  const ln = lines.filter(l => l < headY - 4).sort((a, b) => b - a)[0];
+  if (ln !== undefined) {
+    const [, ly] = toPx(0, ln), [bxp] = toPx(borderX, 0);
+    let rx = bxp, gap = 0;
+    for (let px = bxp; px < W; px++) { if (dark(px, ly) || dark(px, ly - 1) || dark(px, ly + 1)) { rx = px; gap = 0; } else if (++gap > 4 * S) break; }
+    rightX = toPdf(rx, ly)[0];
+  }
+  if (rightX - borderX < 200) rightX = Math.max(...body.map(i => i.x + i.w), ...Object.values(H).map(i => i.x + i.w)) + 4;
 
   const rows = [];
-  for (const n of notis) {
-    const above = lines.filter(l => l > n.cy && l < headY), below = lines.filter(l => l < n.cy);
-    const top = above.length ? Math.min(...above) : n.cy + 4.2;
-    const bot = below.length ? Math.max(...below) : n.cy - 4.2;
-    const its = items.filter(i => i.cy < top && i.cy > bot);
-    const get = k => its.filter(i => colOf(i.cx) === k).sort((a, b) => b.cy - a.cy || a.x - b.x).map(i => i.s).join(' ').trim();
-    rows.push({notifi: n.s, office: get('office'), date: get('date'), desc: get('desc'), rq: get('rq'), contr: get('contr'), est: (get('conslt').match(/\d{6,}/) || [''])[0], top, bot, left: borderX, right: rightX});
-  }
+  const sp = notis.slice(1).map((n, k) => notis[k].cy - n.cy).sort((a, b) => a - b);
+  const med = sp.length ? sp[Math.floor(sp.length / 2)] : 9, cap = med * 1.25;
+  notis.forEach((n, k) => {
+    const prev = notis[k - 1], next = notis[k + 1];
+    const gapUp = Math.min(prev ? prev.cy - n.cy : cap, cap);
+    const gapDn = Math.min(next ? n.cy - next.cy : cap, cap);
+    const above = lines.filter(l => l > n.cy && l < n.cy + gapUp && l < headY - 2);
+    const below = lines.filter(l => l < n.cy && l > n.cy - gapDn);
+    const top = above.length ? Math.min(...above) : n.cy + gapUp / 2;
+    const bot = below.length ? Math.max(...below) : n.cy - gapDn / 2;
+    const its = body.filter(i => i.cy < top && i.cy > bot);
+    const get = c => its.filter(i => colOf(i) === c).sort((a, b) => b.cy - a.cy || a.x - b.x).map(i => i.s).join(' ').trim();
+    const all = its.map(i => i.s).join(' ');
+    let est = (get('est').match(/\d{9}/) || [''])[0];
+    if (!est) est = ((get('desc') || all).match(/2[56]\d{7}/g) || ['']).pop();
+    rows.push({notifi: n.s, office: get('office'), date: (all.match(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}/) || [''])[0], desc: get('desc'), rq: get('rq'), contr: get('contr'), est, top, bot, left: borderX, right: rightX});
+  });
   return {rows, week: wk?.[1]};
 }
 
-async function analyze() {
-  const doc = await pdfjs.getDocument({data: pdfBytes.slice()}).promise;
-  found = []; week = '';
+const ST = {MV: {}, LV: {}};
+let mode = 'MV';
+async function analyze(m) {
+  const s = ST[m], P = PROFILES[m];
+  const doc = await pdfjs.getDocument({data: s.bytes.slice()}).promise;
+  s.found = []; s.week = ''; s.out = null;
   for (let p = 1; p <= doc.numPages; p++) {
-    const page = await doc.getPage(p);
-    const r = await pageRows(page);
-    if (r.week && !week) week = r.week;
+    const r = await pageRows(await doc.getPage(p), P);
+    if (r.week && !s.week) s.week = r.week;
     for (const row of r.rows) {
       if (!/KHARJ/i.test(row.office) || !/ASAS/i.test(row.contr)) continue;
-      row.page = p - 1;
-      row.kind = /TEST\s*CABLE/i.test(row.desc) ? 'p' : /MAINT/i.test(row.rq) ? 'b' : 'y';
+      row.page = p - 1; row.kind = P.kind(row);
       const d = parseDate(row.date); row.day = d ? DAYS[d.getDay()] : '';
       if (row.kind === 'y') { const n = noteFor(row); row.note = n.text; row.miss = n.miss; }
-      row.on = true; found.push(row);
+      row.on = true; s.found.push(row);
     }
   }
-  render();
+}
+function refreshNotes() {
+  for (const m of ['MV', 'LV']) for (const r of ST[m].found || []) if (r.kind === 'y') { const n = noteFor(r); if (!n.miss || r.miss) { r.note = n.text; r.miss = n.miss; } }
 }
 
 function render() {
-  $('res').hidden = false;
-  $('resTitle').textContent = `صفوف الأساس — الخرج${week ? ' — أسبوع ' + week : ''} (${found.length} صف)`;
+  const s = ST[mode], found = s.found || [];
+  $('pH').textContent = `٢. جدول الأسبوع ${mode}`;
+  $('lgP').hidden = mode === 'LV';
+  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.m === mode);
+  const ps = $('pStat');
+  if (s.err) { ps.textContent = s.err; ps.className = 'st err'; }
+  else if (s.bytes) { ps.textContent = `${s.name} — اتقرا`; ps.className = 'st ok'; }
+  else { ps.textContent = `ارفع ملف ${PROFILES[mode].label} اللي جاي من الشركة.`; ps.className = 'st'; }
+  $('res').hidden = !s.bytes || !!s.err;
+  $('resTitle').textContent = `صفوف الأساس ${mode} — الخرج${s.week ? ' — أسبوع ' + s.week : ''} (${found.length} صف)`;
   $('rows').innerHTML = found.length ? found.map((r, i) => `<tr class="${r.kind}">
     <td><input type="checkbox" data-i="${i}" ${r.on ? 'checked' : ''} aria-label="تعليم الصف"></td>
     <td class="n">${esc(r.date)}</td><td>${esc(r.day)}</td><td class="n">${esc(r.notifi)}</td><td class="n">${esc(r.est)}</td>
@@ -364,25 +418,29 @@ function render() {
     <td>${r.kind === 'y' ? `<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}" placeholder="الاستشاري والكود">${r.miss ? '<span class="tag">مش لاقيه في الإكسيل — اكتبه بإيدك</span>' : ''}` : '<span class="st">تلوين بس</span>'}</td></tr>`).join('')
     : '<tr><td colspan="7" class="empty">مفيش صفوف للأساس في الخرج في الملف ده.</td></tr>';
   $('exp').disabled = !found.length;
-  $('pStat').textContent = `${pdfName} — اتقرا`; $('pStat').className = 'st ok';
+  $('eStat').textContent = s.saved || ''; $('eStat').className = 'st ok';
+  if (s.out) preview(s.out); else { $('pvCard').hidden = true; $('pv').innerHTML = ''; }
 }
+for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => { mode = b.dataset.m; SS('mvw_tab', mode); render(); });
 $('rows').addEventListener('change', e => {
-  const t = e.target;
-  if (t.dataset.i) found[+t.dataset.i].on = t.checked;
+  const t = e.target; if (t.dataset.i) ST[mode].found[+t.dataset.i].on = t.checked;
 });
 $('rows').addEventListener('input', e => {
   const t = e.target; if (!t.dataset.n) return;
-  const r = found[+t.dataset.n]; r.note = t.value; t.classList.toggle('miss', r.miss && !t.value);
+  const r = ST[mode].found[+t.dataset.n]; r.note = t.value; t.classList.toggle('miss', r.miss && !t.value);
   if (r.miss) { manual[r.est || r.notifi] = t.value; SS('mvw_manual', manual); }
 });
-
 $('pIn').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
-  pdfName = f.name; $('pStat').textContent = 'بقرا الملف…'; $('pStat').className = 'st';
-  $('pvCard').hidden = true; $('eStat').textContent = '';
-  try { pdfBytes = new Uint8Array(await f.arrayBuffer()); await analyze(); }
-  catch (err) { console.error(err); $('pStat').textContent = 'مش عارف أقرا الـ PDF ده: ' + err.message; $('pStat').className = 'st err'; }
+  const m = mode, s = ST[m];
+  s.name = f.name; s.err = ''; s.saved = ''; s.out = null;
+  $('pStat').textContent = 'بقرا الملف…'; $('pStat').className = 'st';
+  try {
+    s.bytes = new Uint8Array(await f.arrayBuffer()); await analyze(m);
+    if (!s.found.length && !s.week) s.err = `الملف ده مش شبه جدول ${m} — اتأكد إنك في التبويب الصح.`;
+  } catch (err) { console.error(err); s.err = 'مش عارف أقرا الـ PDF ده: ' + err.message; }
   e.target.value = '';
+  if (m === mode) render();
 });
 
 /* ---------- Export ---------- */
@@ -394,17 +452,17 @@ function notePng(text) {
   x.fillStyle = '#e00000'; x.fillText(text, w - 4, 31);
   return {url: c.toDataURL('image/png'), ratio: w / 60};
 }
-async function exportPdf() {
+async function exportPdf(s) {
   const {PDFDocument, rgb, BlendMode} = PDFLib;
-  const doc = await PDFDocument.load(pdfBytes, {ignoreEncryption: true});
+  const doc = await PDFDocument.load(s.bytes, {ignoreEncryption: true});
   const pages = doc.getPages();
-  for (const r of found.filter(r => r.on)) {
+  for (const r of s.found.filter(r => r.on)) {
     const pg = pages[r.page];
     pg.drawRectangle({x: r.left, y: r.bot, width: r.right - r.left, height: r.top - r.bot, color: rgb(...COL[r.kind]), blendMode: BlendMode.Multiply});
     if (r.kind === 'y') {
       const txt = `${r.day} ${(r.note || '').replace(/(A?\d{3,}[A-Z]?(\/A?\d{3,}[A-Z]?)*)/g, '⁦$1⁩')}`.trim();
       const im = notePng(txt);
-      let h = Math.min(6.2, (r.top - r.bot) * 0.85), w = h * im.ratio;
+      let h = Math.min(8, (r.top - r.bot) * 0.72), w = h * im.ratio;
       const room = r.left - 4; if (w > room) { w = room; h = w / im.ratio; }
       const png = await doc.embedPng(im.url);
       pg.drawImage(png, {x: r.left - 2 - w, y: (r.top + r.bot) / 2 - h / 2, width: w, height: h});
@@ -425,21 +483,24 @@ async function preview(bytes) {
 let dl = null;
 setTimeout(async () => { try { dl = await globalThis.claude?.use?.('downloads'); } catch { dl = null; } }, 0);
 $('exp').addEventListener('click', async () => {
+  const m = mode, s = ST[m];
   $('exp').disabled = true; $('eStat').textContent = 'بجهز الملف…'; $('eStat').className = 'st';
   try {
-    const out = await exportPdf();
-    const name = (pdfName.replace(/\.pdf$/i, '') || `MV-WEEK-${week}`) + ' - ASAS.pdf';
+    const out = await exportPdf(s);
+    const name = (s.name.replace(/\.pdf$/i, '') || `${m}-WEEK-${s.week}`) + ' - ASAS.pdf';
     if (dl) { await dl.save({filename: name, data: new Blob([out], {type: 'application/pdf'})}); }
     else {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], {type: 'application/pdf'}));
       a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
-    $('eStat').textContent = `اتصدّر: ${name}`; $('eStat').className = 'st ok';
-    preview(out);
+    s.out = out; s.saved = `اتصدّر: ${name}`;
+    if (m === mode) { $('eStat').textContent = s.saved; $('eStat').className = 'st ok'; preview(out); }
   } catch (err) { console.error(err); $('eStat').textContent = 'حصلت مشكلة في التصدير: ' + err.message; $('eStat').className = 'st err'; }
   $('exp').disabled = false;
 });
+mode = LS('mvw_tab') === 'LV' ? 'LV' : 'MV';
+render();
 showExcel();
 }
 </script>
