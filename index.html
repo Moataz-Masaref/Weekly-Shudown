@@ -312,8 +312,21 @@ async function pageRows(page, P) {
   const nh = items.find(i => P.heads[1][1].test(i.s));
   if (!nh) return {rows: [], week: wk?.[1]};
   const headY = nh.cy;
+  // عناوين الأعمدة — ولو عنوانين لازقين في بعض (زي "CONSTRUCTION OPRT") نفصلهم
+  const hrow = [];
+  for (const it of items.filter(i => Math.abs(i.cy - headY) < 2.5)) {
+    const tok = it.s.split(/\s+/); let pos = 0, i = 0; const parts = [];
+    while (i < tok.length) {
+      let hit = null;
+      for (let j = tok.length; j > i && !hit; j--) { const s = tok.slice(i, j).join(' '); const h = P.heads.find(([, re]) => re.test(s)); if (h) hit = {k: h[0], s, j}; }
+      if (!hit) { parts.length = 0; break; }
+      parts.push({k: hit.k, s: hit.s, off: pos}); pos += hit.s.length + 1; i = hit.j;
+    }
+    if (parts.length > 1) { const L = it.s.length; for (const p of parts) hrow.push({k: p.k, it: {...it, s: p.s, x: it.x + it.w * p.off / L, w: it.w * p.s.length / L, cx: it.x + it.w * (p.off + p.s.length / 2) / L}}); }
+    else { const h = P.heads.find(([, re]) => re.test(it.s)); if (h) hrow.push({k: h[0], it}); }
+  }
   const H = {};
-  for (const [k, re] of P.heads) { const it = items.find(i => Math.abs(i.cy - headY) < 2.5 && re.test(i.s)); if (it) H[k] = it; }
+  for (const [k] of P.heads) { const f = hrow.find(h => h.k === k); if (f) H[k] = f.it; }
   if (!H.notifi || !H.contr || !H.est) return {rows: [], week: wk?.[1]};
   let colOf;
   if (P.align === 'center') {
@@ -343,7 +356,7 @@ async function pageRows(page, P) {
   const [sx, sy] = toPx(officeX - 0.6, notis[0].cy);
   let bx = sx; const stop = toPx(officeX - 14, 0)[0];
   while (bx > stop && !dark(bx, sy)) bx--;
-  const borderX = bx > stop ? toPdf(bx, sy)[0] : officeX - 2.5;
+  let borderX = bx > stop ? toPdf(bx, sy)[0] : officeX - 2.5;
   const [scanX] = toPx(Math.max(borderX, officeX - 2.5) + 0.8, 0);
   const lines = [];
   for (let py = 0, run = -1; py <= cv.height; py++) {
@@ -361,6 +374,16 @@ async function pageRows(page, P) {
     rightX = toPdf(rx, ly)[0];
   }
   if (rightX - borderX < 200) rightX = Math.max(...body.map(i => i.x + i.w), ...Object.values(H).map(i => i.x + i.w)) + 4;
+  // لو صف العناوين ليه شريط ملوّن، نخلي التلوين بعرضه
+  {
+    const ink = (px, py) => { if (px < 0 || py < 0 || px >= W || py >= cv.height) return false; const o = (py * W + px) * 4; return (img[o] + img[o + 1] + img[o + 2]) / 3 < 235; };
+    const [hx, hy] = toPx(H.office ? H.office.x - 1 : officeX - 1, headY);
+    let l = hx; while (l > 0 && (ink(l - 1, hy) || ink(l - 2, hy))) l--;
+    const [rx0] = toPx(Math.max(...Object.values(H).map(i => i.x + i.w)) + 1, 0);
+    let r = rx0; while (r < W - 1 && (ink(r + 1, hy) || ink(r + 2, hy))) r++;
+    const bl = toPdf(l, hy)[0], br = toPdf(r, hy)[0];
+    if (br - bl > 300 && hx - l > 2) { borderX = Math.min(borderX, bl); rightX = Math.max(rightX, br); }
+  }
 
   const rows = [];
   const sp = notis.slice(1).map((n, k) => notis[k].cy - n.cy).sort((a, b) => a - b);
@@ -442,6 +465,7 @@ $('pIn').addEventListener('change', async e => {
   $('pStat').textContent = 'بقرا الملف…'; $('pStat').className = 'st';
   try {
     s.bytes = new Uint8Array(await f.arrayBuffer()); await analyze(m);
+    if (!s.week) s.week = (f.name.match(/WEEK\D{0,3}(\d{1,2})/i) || f.name.match(/(\d{1,2})\D{0,3}WEEK/i) || [])[1] || '';
     if (!s.found.length && !s.week) s.err = `الملف ده مش شبه جدول ${m} — اتأكد إنك في التبويب الصح.`;
   } catch (err) { console.error(err); s.err = 'مش عارف أقرا الـ PDF ده: ' + err.message; }
   e.target.value = '';
