@@ -271,15 +271,20 @@ function parseDate(s) {
   if (m[2] === '.' || a > 12) { mo = b; da = a; }   // 21.11.2026 = يوم.شهر
   return new Date(y, mo - 1, da);
 }
-function lookup(est, notifi) {
+function lookup(est, notifi, m) {
   if (!excel) return [];
   const hits = excel.rows.filter(r => (est && r.est === est) || r.nots.includes(notifi));
-  // لو فيه أكتر من صف لنفس المقايسة: استبعد أمر العمل 801 واعتمد الكود التاني
-  if (hits.length > 1) { const keep = hits.filter(r => !/^\s*801\b/.test(r.type || '')); if (keep.length) return keep; }
+  if (hits.length > 1) {
+    const is = (r, n) => new RegExp('^\\s*' + n + '\\b').test(r.type || '');
+    // LV: لو فيه 801 و 803 لنفس المقايسة → اعتمد كود الـ 801
+    if (m === 'LV' && hits.some(r => is(r, 801)) && hits.some(r => is(r, 803))) return hits.filter(r => is(r, 801));
+    // غير كده: استبعد 801 واعتمد الكود التاني
+    const keep = hits.filter(r => !is(r, 801)); if (keep.length) return keep;
+  }
   return hits;
 }
-function noteFor(row) {
-  const hits = lookup(row.est, row.notifi);
+function noteFor(row, m) {
+  const hits = lookup(row.est, row.notifi, m);
   if (!hits.length) return {text: manual[row.est || row.notifi] || '', miss: true};
   const cons = [...new Set(hits.map(h => h.cons))].join('/');
   const codes = [...new Set(hits.map(h => h.code))].join('/');
@@ -419,13 +424,13 @@ async function analyze(m) {
       if (!/KHARJ/i.test(row.office) || !/ASAS/i.test(row.contr)) continue;
       row.page = p - 1; row.kind = P.kind(row);
       const d = parseDate(row.date); row.day = d ? DAYS[d.getDay()] : '';
-      if (row.kind === 'y') { const n = noteFor(row); row.note = n.text; row.miss = n.miss; }
+      if (row.kind === 'y') { const n = noteFor(row, m); row.note = n.text; row.miss = n.miss; }
       row.on = true; s.found.push(row);
     }
   }
 }
 function refreshNotes() {
-  for (const m of ['MV', 'LV']) for (const r of ST[m].found || []) if (r.kind === 'y') { const n = noteFor(r); if (!n.miss || r.miss) { r.note = n.text; r.miss = n.miss; } }
+  for (const m of ['MV', 'LV']) for (const r of ST[m].found || []) if (r.kind === 'y') { const n = noteFor(r, m); if (!n.miss || r.miss) { r.note = n.text; r.miss = n.miss; } }
 }
 
 function render() {
