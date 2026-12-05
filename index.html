@@ -349,7 +349,7 @@ async function pageRows(page, P) {
   const toPx = (x, y) => vp.convertToViewportPoint(x, y).map(Math.round);
   const toPdf = (px, py) => vp.convertToPdfPoint(px, py);
 
-  const notis = items.filter(i => /^41\d{8}$/.test(i.s) && colOf(i) === 'notifi' && i.cy < headY - 2).sort((a, b) => b.cy - a.cy);
+  const notis = items.filter(i => /^[^\d]*41\d{8}[^\d]*$/.test(i.s) && colOf(i) === 'notifi' && i.cy < headY - 2).map(i => ({...i, s: i.s.match(/41\d{8}/)[0]})).sort((a, b) => b.cy - a.cy);
   if (!notis.length) return {rows: [], week: wk?.[1]};
   const body = items.filter(i => i.cy < headY - 2 && i.cy > notis[notis.length - 1].cy - 6);
   const officeX = Math.min(...body.filter(i => colOf(i) === 'office').map(i => i.x));
