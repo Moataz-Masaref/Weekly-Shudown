@@ -35,7 +35,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 </head>
 <body>
 <div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v10</span></h1>
+<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v12</span></h1>
 <p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
 
 <style>
@@ -106,6 +106,14 @@ td input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
 .pv{margin-top:14px;display:grid;gap:12px}
 .pv canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 </style>
+<style>
+.sum{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.sum h2{font-size:18px;margin:0}.sum p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+</style>
+<div class="card sum" id="sumCard">
+  <div><h2>جدول شغل الأساس للأسبوع</h2><p id="sumStat">ورقة للـ MV وورقة للـ LV، بنفس أعمدة الجدول الأصلي، وفيها صفوف الأساس في الخرج بس.</p></div>
+  <button id="sumBtn" disabled>تصدير جدول الأسبوع PDF</button>
+</div>
 <div class="card" id="pvCard" hidden>
   <h2 style="font-size:18px;margin:0">معاينة الملف بعد التعديل</h2>
   <div class="pv" id="pv"></div>
@@ -406,8 +414,9 @@ async function pageRows(page, P) {
     const all = its.map(i => i.s).join(' ');
     let est = (get('est').match(/\d{9}/) || [''])[0];
     if (!est) est = ((get('desc') || all).match(/2[56]\d{7}/g) || ['']).pop();
-    rows.push({notifi: n.s, office: get('office'), date: (all.match(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}/) || [''])[0], desc: get('desc'), rq: get('rq'), contr: get('contr'), est, top, bot, left: borderX, right: rightX});
+    rows.push({notifi: n.s, office: get('office'), date: (all.match(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}/) || [''])[0], desc: get('desc'), rq: get('rq'), contr: get('contr'), est, from: get('from'), to: get('to'), ss: [get('prim'), get('fdr'), get('ss')].filter(Boolean).join(' / '), top, bot, left: borderX, right: rightX});
   });
+  if (rows.length) { const hb = rows[0].top; for (const r of rows) r.hb = hb; }
   return {rows, week: wk?.[1]};
 }
 
@@ -451,6 +460,7 @@ function render() {
     <td>${r.kind === 'y' ? `<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}" placeholder="الاستشاري والكود">${r.miss ? '<span class="tag">مش لاقيه في الإكسيل — اكتبه بإيدك</span>' : ''}` : '<span class="st">تلوين بس</span>'}</td></tr>`).join('')
     : '<tr><td colspan="7" class="empty">مفيش صفوف للأساس في الخرج في الملف ده.</td></tr>';
   $('exp').disabled = !found.length;
+  updSum();
   $('eStat').textContent = s.saved || ''; $('eStat').className = 'st ok';
   if (s.out) preview(s.out); else { $('pvCard').hidden = true; $('pv').innerHTML = ''; }
 }
@@ -546,6 +556,76 @@ $('exp').addEventListener('click', async () => {
     if (m === mode) { $('eStat').textContent = s.saved; $('eStat').className = 'st ok'; preview(out); }
   } catch (err) { console.error(err); $('eStat').textContent = 'حصلت مشكلة في التصدير: ' + err.message; $('eStat').className = 'st err'; }
   $('exp').disabled = false;
+});
+/* ---------- Weekly summary table ---------- */
+const KIND = {y: 'إيصال / إحلال', p: 'فحص كيبل', b: 'صيانة'};
+const KCOL = {y: '#fff7a8', p: '#e6d9f7', b: '#d3ecff'};
+function sumRows() {
+  const out = [];
+  for (const m of ['MV', 'LV']) for (const r of ST[m].found || []) {
+    if (!r.on) continue;
+    const text = r.kind === 'y' ? (r.note || '') : noteFor(r, m).text;
+    const codes = (text.match(/A?\d{3,}[A-Z]?/g) || []).join('/');
+    const cons = text.replace(/A?\d{3,}[A-Z]?/g, '').replace(/\/+\s*$/, '').replace(/\s+/g, ' ').trim();
+    const d = parseDate(r.date);
+    out.push({m, r, d, cons, codes, t: (r.from || '').replace(/\s/g, '')});
+  }
+  return out.sort((a, b) => (a.d || 0) - (b.d || 0) || a.t.localeCompare(b.t) || a.m.localeCompare(b.m));
+}
+function updSum() {
+  const n = sumRows().length, has = ST.MV.bytes || ST.LV.bytes;
+  $('sumBtn').disabled = !n;
+  if (has) $('sumStat').textContent = `${n} شغلانة للأساس في الخرج (MV ${(ST.MV.found || []).filter(r => r.on).length} — LV ${(ST.LV.found || []).filter(r => r.on).length})`;
+}
+const fmtD = d => d ? `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}` : '';
+async function summaryPdf() {
+  // ورقة لكل جدول: نفس رأس الجدول الأصلي + صفوف الأساس بس (متلوّنة وبملاحظاتها)
+  const {PDFDocument, pushGraphicsState, popGraphicsState, rectangle, clip, endPath} = PDFLib;
+  const out = await PDFDocument.create();
+  let week = '';
+  for (const m of ['MV', 'LV']) {
+    const s = ST[m], rows = (s.found || []).filter(r => r.on).map((r, i) => ({r, i, d: +(parseDate(r.date) || 0)})).sort((a, b) => a.d - b.d || a.i - b.i).map(o => o.r);
+    if (!rows.length) continue;
+    week = week || s.week;
+    const src = await PDFDocument.load(await exportPdf(s));
+    const sp = src.getPages();
+    // كل صفحة أصلية بتتضمّن مرة واحدة بس، وبعدين بنقص منها الصف بالـ clip (عشان حجم الملف)
+    const emb = {};
+    const E = async i => emb[i] || (emb[i] = await out.embedPage(sp[i]));
+    const used = [...new Set(rows.map(r => r.page))].map(i => sp[i].getMediaBox());
+    const minX = Math.min(...used.map(b => b.x)), maxX = Math.max(...used.map(b => b.x + b.width));
+    const mb0 = sp[rows[0].page].getMediaBox(), top0 = mb0.y + mb0.height;
+    const W = maxX - minX, H = mb0.height, hb = rows[0].hb;
+    const put = async (pg, i, sBot, sTop, yTop) => {
+      const b = sp[i].getMediaBox(), h = sTop - sBot, x = b.x - minX;
+      pg.pushOperators(pushGraphicsState(), rectangle(x, yTop - h, b.width, h), clip(), endPath());
+      pg.drawPage(await E(i), {x, y: (yTop - h) - (sBot - b.y)});
+      pg.pushOperators(popGraphicsState());
+    };
+    let page, y;
+    const newPage = async () => { page = out.addPage([W, H]); await put(page, rows[0].page, hb, top0, H); y = H - (top0 - hb); };
+    await newPage();
+    for (const r of rows) {
+      const h = r.top - r.bot;
+      if (y - h < 18) await newPage();
+      await put(page, r.page, r.bot, r.top, y);
+      y -= h;
+    }
+  }
+  if (!out.getPageCount()) return null;
+  return {bytes: await out.save(), name: `ASAS Kharj - Week ${week || ''}`.trim() + '.pdf'};
+}
+$('sumBtn').addEventListener('click', async () => {
+  $('sumBtn').disabled = true;
+  try {
+    const res = await summaryPdf(); if (!res) return;
+    const blob = new Blob([res.bytes], {type: 'application/pdf'});
+    if (dl) await dl.save({filename: res.name, data: blob});
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = res.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    $('sumStat').textContent = `اتصدّر: ${res.name}`;
+    preview(res.bytes);
+  } catch (err) { console.error(err); $('sumStat').textContent = 'حصلت مشكلة: ' + err.message; }
+  $('sumBtn').disabled = false;
 });
 mode = LS('mvw_tab') === 'LV' ? 'LV' : 'MV';
 render();
