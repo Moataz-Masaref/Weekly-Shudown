@@ -39,7 +39,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 </head>
 <body>
 <div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v15</span></h1>
+<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v16</span></h1>
 <p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
 
 <style>
@@ -464,11 +464,14 @@ async function exportPdf(s) {
   const pages = doc.getPages();
   const rows = s.found.filter(r => r.on);
   // نجهز الملاحظات الأول عشان نعرف محتاجين هامش قد إيه
+  // حجم خط واحد للملاحظات في الملف كله (حسب ارتفاع الصف المعتاد) عشان ميبقاش صف كبير وصف صغير
+  const rh = rows.map(r => r.top - r.bot).sort((p, q) => p - q), medH = rh.length ? rh[Math.floor(rh.length / 2)] : 9;
+  const NH = Math.max(5.5, Math.min(7.2, medH * 0.68));
   for (const r of rows) {
     // جنب كل الصفوف بيتكتب اليوم، والإيصال بياخد الاستشاري والكود كمان
     const txt = `${r.day} ${r.kind === 'y' ? (r.note || '').replace(/(A?\d{3,}[A-Z]?(\/A?\d{3,}[A-Z]?)*)/g, '\u2066$1\u2069') : ''}`.trim();
     if (!txt) continue;
-    r._im = notePng(txt); r._h = Math.min(8, (r.top - r.bot) * 0.72); r._w = r._h * r._im.ratio;
+    r._im = notePng(txt); r._h = NH; r._w = r._h * r._im.ratio;
   }
   // لو الجدول لازق في حافة الصفحة ومفيش مكان للملاحظة: نوسّع الصفحة من الشمال
   pages.forEach((pg, i) => {
