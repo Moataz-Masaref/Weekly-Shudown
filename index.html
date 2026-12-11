@@ -39,7 +39,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 </head>
 <body>
 <div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v13</span></h1>
+<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v15</span></h1>
 <p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
 
 <style>
@@ -88,6 +88,9 @@ tr.y td:first-child{box-shadow:inset -6px 0 var(--y)}tr.p td:first-child{box-sha
 tr.y{background:color-mix(in srgb,var(--y) 28%,transparent)}tr.p{background:color-mix(in srgb,var(--p) 28%,transparent)}tr.b{background:color-mix(in srgb,var(--b) 28%,transparent)}
 td input[type=text]{font:inherit;font-size:15px;width:100%;min-width:210px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 td input.miss{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+td input.dt{font:inherit;font-size:14px;min-height:38px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+td input.dt.fixed{border-color:#c40000;color:#c40000;font-weight:600}
+.was{display:block;font-size:11px;color:var(--mute);text-decoration:line-through}
 td input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
 .tag{font-size:12px;color:var(--bad);display:block;margin-top:3px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
@@ -144,6 +147,9 @@ const norm = v => String(v ?? '').trim().replace(/\.0+$/, '');
 
 let excel = LS('mvw_excel2');   // {name, at, rows:[{code,est,cons,nots}]}
 let manual = LS('mvw_manual') || {};
+let dateFix = LS('mvw_datefix') || {};
+const eff = r => r.dFix || r.dOrig || null;
+const iso = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '';
 
 /* ---------- Excel ---------- */
 function shortCons(s) {
@@ -264,7 +270,7 @@ async function pageRows(page, P) {
   const tc = await page.getTextContent();
   const items = tc.items.filter(i => i.str && i.str.trim()).map(i => {
     const h = Math.abs(i.transform[3]) || i.height || 4;
-    return {s: i.str.trim(), x: i.transform[4], w: i.width, cx: i.transform[4] + i.width / 2, cy: i.transform[5] + h * 0.35};
+    return {s: i.str.trim(), x: i.transform[4], w: i.width, cx: i.transform[4] + i.width / 2, cy: i.transform[5] + h * 0.35, by: i.transform[5], fh: h};
   });
   const wk = items.map(i => i.s.match(P.week)).find(Boolean);
   const nh = items.find(i => P.heads[1][1].test(i.s));
@@ -359,7 +365,8 @@ async function pageRows(page, P) {
     const all = its.map(i => i.s).join(' ');
     let est = (get('est').match(/\d{9}/) || [''])[0];
     if (!est) est = ((get('desc') || all).match(/2[56]\d{7}/g) || ['']).pop();
-    rows.push({notifi: n.s, office: get('office'), date: (all.match(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}/) || [''])[0], desc: get('desc'), rq: get('rq'), contr: get('contr'), est, from: get('from'), to: get('to'), ss: [get('prim'), get('fdr'), get('ss')].filter(Boolean).join(' / '), prim: get('prim'), fdr: get('fdr'), sss: get('ss'), sup: get('sup'), oper: get('oper'), top, bot, left: borderX, right: rightX});
+    const dIt = its.find(i => /^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}$/.test(i.s));
+    rows.push({dIt: dIt ? {x: dIt.x, w: dIt.w, by: dIt.by, fh: dIt.fh} : null, notifi: n.s, office: get('office'), date: (all.match(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}/) || [''])[0], desc: get('desc'), rq: get('rq'), contr: get('contr'), est, from: get('from'), to: get('to'), ss: [get('prim'), get('fdr'), get('ss')].filter(Boolean).join(' / '), prim: get('prim'), fdr: get('fdr'), sss: get('ss'), sup: get('sup'), oper: get('oper'), top, bot, left: borderX, right: rightX});
   });
   if (rows.length) { const hb = rows[0].top; for (const r of rows) r.hb = hb; }
   return {rows, week: wk?.[1]};
@@ -377,7 +384,9 @@ async function analyze(m) {
     for (const row of r.rows) {
       if (!/KHARJ/i.test(row.office) || !/ASAS/i.test(row.contr)) continue;
       row.page = p - 1; row.kind = P.kind(row);
-      const d = parseDate(row.date); row.day = d ? DAYS[d.getDay()] : '';
+      row.dOrig = parseDate(row.date);
+      const fx = dateFix[m + row.notifi]; row.dFix = fx ? new Date(fx[0], fx[1] - 1, fx[2]) : null;
+      const d = eff(row); row.day = d ? DAYS[d.getDay()] : '';
       if (row.kind === 'y') { const n = noteFor(row, m); row.note = n.text; row.miss = n.miss; }
       row.on = true; s.found.push(row);
     }
@@ -400,9 +409,9 @@ function render() {
   $('resTitle').textContent = `صفوف الأساس ${mode} — الخرج${s.week ? ' — أسبوع ' + s.week : ''} (${found.length} صف)`;
   $('rows').innerHTML = found.length ? found.map((r, i) => `<tr class="${r.kind}">
     <td><input type="checkbox" data-i="${i}" ${r.on ? 'checked' : ''} aria-label="تعليم الصف"></td>
-    <td class="n">${esc(r.date)}</td><td>${esc(r.day)}</td><td class="n">${esc(r.notifi)}</td><td class="n">${esc(r.est)}</td>
+    <td class="n"><input type="date" class="dt${r.dFix ? ' fixed' : ''}" data-d="${i}" value="${iso(eff(r))}" aria-label="التاريخ">${r.dFix ? `<span class="was">الأصل ${esc(r.date)}</span>` : ''}</td><td>${esc(r.day)}</td><td class="n">${esc(r.notifi)}</td><td class="n">${esc(r.est)}</td>
     <td class="d">${esc(r.desc)}</td>
-    <td>${r.kind === 'y' ? `<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}" placeholder="الاستشاري والكود">${r.miss ? '<span class="tag">مش لاقيه في الإكسيل — اكتبه بإيدك</span>' : ''}` : '<span class="st">تلوين بس</span>'}</td></tr>`).join('')
+    <td>${r.kind === 'y' ? `<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}" placeholder="الاستشاري والكود">${r.miss ? '<span class="tag">مش لاقيه في الإكسيل — اكتبه بإيدك</span>' : ''}` : '<span class="st">تلوين + اليوم</span>'}</td></tr>`).join('')
     : '<tr><td colspan="7" class="empty">مفيش صفوف للأساس في الخرج في الملف ده.</td></tr>';
   $('exp').disabled = !found.length;
   updSum();
@@ -411,7 +420,15 @@ function render() {
 }
 for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => { mode = b.dataset.m; SS('mvw_tab', mode); render(); });
 $('rows').addEventListener('change', e => {
-  const t = e.target; if (t.dataset.i) ST[mode].found[+t.dataset.i].on = t.checked;
+  const t = e.target;
+  if (t.dataset.i) { ST[mode].found[+t.dataset.i].on = t.checked; updSum(); }
+  if (t.dataset.d && t.value) {
+    const r = ST[mode].found[+t.dataset.d]; const [y, mo, d] = t.value.split('-').map(Number);
+    const nd = new Date(y, mo - 1, d), same = r.dOrig && iso(r.dOrig) === t.value;
+    r.dFix = same ? null : nd; r.day = DAYS[nd.getDay()];
+    if (same) delete dateFix[mode + r.notifi]; else dateFix[mode + r.notifi] = [y, mo, d];
+    SS('mvw_datefix', dateFix); ST[mode].out = null; ST[mode].saved = ''; render();
+  }
 });
 $('rows').addEventListener('input', e => {
   const t = e.target; if (!t.dataset.n) return;
@@ -447,8 +464,10 @@ async function exportPdf(s) {
   const pages = doc.getPages();
   const rows = s.found.filter(r => r.on);
   // نجهز الملاحظات الأول عشان نعرف محتاجين هامش قد إيه
-  for (const r of rows) if (r.kind === 'y') {
-    const txt = `${r.day} ${(r.note || '').replace(/(A?\d{3,}[A-Z]?(\/A?\d{3,}[A-Z]?)*)/g, '\u2066$1\u2069')}`.trim();
+  for (const r of rows) {
+    // جنب كل الصفوف بيتكتب اليوم، والإيصال بياخد الاستشاري والكود كمان
+    const txt = `${r.day} ${r.kind === 'y' ? (r.note || '').replace(/(A?\d{3,}[A-Z]?(\/A?\d{3,}[A-Z]?)*)/g, '\u2066$1\u2069') : ''}`.trim();
+    if (!txt) continue;
     r._im = notePng(txt); r._h = Math.min(8, (r.top - r.bot) * 0.72); r._w = r._h * r._im.ratio;
   }
   // لو الجدول لازق في حافة الصفحة ومفيش مكان للملاحظة: نوسّع الصفحة من الشمال
@@ -462,8 +481,14 @@ async function exportPdf(s) {
       const cb = pg.getCropBox(); pg.setCropBox(nx, cb.y, cb.width + (cb.x - nx), cb.height);
     }
   });
+  const hv = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
   for (const r of rows) {
     const pg = pages[r.page];
+    if (r.dFix && r.dIt) {
+      const t = showDate(r), fs = Math.min(r.dIt.fh, 7.5), tw = hv.widthOfTextAtSize(t, fs), cx = r.dIt.x + r.dIt.w / 2;
+      pg.drawRectangle({x: Math.min(r.dIt.x, cx - tw / 2) - 1, y: r.bot + 0.6, width: Math.max(r.dIt.w, tw) + 2, height: r.top - r.bot - 1.2, color: rgb(1, 1, 1)});
+      pg.drawText(t, {x: cx - tw / 2, y: r.dIt.by, size: fs, font: hv, color: rgb(0.8, 0, 0)});
+    }
     pg.drawRectangle({x: r.left, y: r.bot, width: r.right - r.left, height: r.top - r.bot, color: rgb(...COL[r.kind]), blendMode: BlendMode.Multiply});
     if (r._im) {
       const png = await doc.embedPng(r._im.url);
@@ -523,6 +548,7 @@ function updSum() {
   if (has) $('sumStat').textContent = `${n} تطفية للأساس في الخرج (MV ${(ST.MV.found || []).filter(r => r.on).length} — LV ${(ST.LV.found || []).filter(r => r.on).length})`;
 }
 const fmtD = d => d ? `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}` : '';
+const showDate = r => { const d = eff(r); if (!d || !r.dFix) return r.date; const p = n => String(n).padStart(2, '0'); return r.date.includes('.') ? `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}` : `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`; };
 let LOGO = null;
 { const im = new Image(); im.onload = () => { LOGO = im; }; im.crossOrigin = 'anonymous'; im.src = 'https://raw.githubusercontent.com/Moataz-Masaref/Precommissioning-Test/main/asas-logo.png'; }
 async function summaryPdf() {
@@ -536,17 +562,17 @@ async function summaryPdf() {
   const today = new Date(), ver = (document.getElementById('ver') || {}).textContent || '';
   const split = txt => { const codes = (txt.match(/A?\d{3,}[A-Z]?/g) || []).join('/'); const cons = txt.replace(/A?\d{3,}[A-Z]?/g, '').replace(/[\/\s]+$/, '').replace(/\s+/g, ' ').trim(); return {codes, cons}; };
   const COLS = {
-    MV: [['NOTIFI', 58, r => r.notifi], ['PRIM', 32, r => r.prim], ['FDR', 32, r => r.fdr], ['PLANNED DATE', 62, r => r.date],
+    MV: [['NOTIFI', 58, r => r.notifi], ['PRIM', 32, r => r.prim], ['FDR', 32, r => r.fdr], ['PLANNED DATE', 62, r => showDate(r)],
          ['FROM', 34, r => r.from], ['TO', 34, r => r.to], ['DESCRIPTION', 0, r => r.desc, 'wrap'], ['RQSTD BY', 42, r => r.rq], ['CONTR', 50, r => r.contr],
          ['CONSLT', 52, r => r.est], ['OPER', 50, r => r.oper], ['الاستشاري', 62, r => r._cons, 'ar'], ['الكود', 58, r => r._codes, 'code']],
-    LV: [['NOTIF', 58, r => r.notifi], ['S.S', 38, r => r.sss], ['SH-DATE', 52, r => r.date], ['T:ST', 32, r => r.from], ['T:END', 32, r => r.to],
+    LV: [['NOTIF', 58, r => r.notifi], ['S.S', 38, r => r.sss], ['SH-DATE', 52, r => showDate(r)], ['T:ST', 32, r => r.from], ['T:END', 32, r => r.to],
          ['SCHEME DESCRIPTION', 0, r => r.desc, 'wrap'], ['SCHEME', 54, r => r.est], ['REQUESTD BY', 62, r => r.rq], ['SUP', 58, r => r.sup], ['CONSTRUCTION', 58, r => r.contr],
          ['OPRT', 52, r => r.oper], ['الكود', 58, r => r._codes, 'code']],
   };
   const pages = [];
   for (const m of ['MV', 'LV']) {
     const s = ST[m];
-    const rows = (s.found || []).filter(r => r.on).map((r, i) => ({r, i, d: parseDate(r.date)})).sort((a, b) => (a.d || 0) - (b.d || 0) || a.i - b.i);
+    const rows = (s.found || []).filter(r => r.on).map((r, i) => ({r, i, d: eff(r)})).sort((a, b) => (a.d || 0) - (b.d || 0) || a.i - b.i);
     if (!rows.length) continue;
     for (const o of rows) { const t = o.r.kind === 'y' ? (o.r.note || '') : noteFor(o.r, m).text; const sp = split(t); o.r._cons = sp.cons; o.r._codes = sp.codes; }
     const cols = COLS[m].map(c => [...c]); cols.find(c => c[1] === 0)[1] = PW - 2 * M - cols.reduce((a, c) => a + c[1], 0);
@@ -604,8 +630,8 @@ async function summaryPdf() {
       if (dk !== lastDay) {
         const n = rows.filter(q => fmtD(q.d) === dk).length;
         x.fillStyle = '#eef3f5'; x.fillRect(M, y, PW - 2 * M, 16);
-        x.direction = 'rtl'; x.textAlign = 'right'; x.fillStyle = NAVY; x.font = `bold 10px ${FONT}`;
-        x.fillText(`${r.day}  ${dk}   ·   ${n} ${n > 1 && n < 11 ? 'تطفيات' : 'تطفية'}`, PW - M - 8, y + 11.5);
+        x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = NAVY; x.font = `bold 10px ${FONT}`;
+        x.fillText(`${r.day}  ${dk}   ·   ${n} ${n > 1 && n < 11 ? 'تطفيات' : 'تطفية'}`, PW / 2, y + 11.5);
         y += 16; lastDay = dk;
       }
       x.fillStyle = KTINT[r.kind]; x.fillRect(M, y, PW - 2 * M, h);
