@@ -39,7 +39,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 </head>
 <body>
 <div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v16</span></h1>
+<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v17</span></h1>
 <p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
 
 <style>
@@ -97,7 +97,17 @@ td input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
 .empty{color:var(--mute);padding:18px 4px}
 @media(max-width:600px){table{font-size:13px}}
 </style>
+<style>
+.warn{border:1px solid #e0a800;background:color-mix(in srgb,#ffc400 12%,var(--card));border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.warn h3{margin:0 0 6px;font-size:16px;color:#8a5a00}
+.warn .it{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 0;border-top:1px solid color-mix(in srgb,#e0a800 40%,transparent);font-size:14px}
+.warn .it:first-of-type{border-top:0}
+.warn .it b{direction:ltr;font-variant-numeric:tabular-nums}
+.warn .it .c{color:#c40000;font-weight:600}
+.warn button{min-height:38px;padding:4px 14px;font-size:14px;margin-inline-start:auto}
+</style>
 <div class="res card" id="res" hidden>
+  <div class="warn" id="warn" hidden></div>
   <h2 id="resTitle">صفوف الأساس</h2>
   <div class="scroll"><table>
     <thead><tr><th>تعليم</th><th class="n">التاريخ</th><th>اليوم</th><th class="n">NOTIFI</th><th class="n">المقايسة</th><th>الوصف</th><th>الملاحظة اللي هتتكتب</th></tr></thead>
@@ -217,7 +227,8 @@ $('xIn').addEventListener('change', async e => {
     const d = new Date();
     excel = {name: f.name, at: `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`, rows};
     SS('mvw_excel2', excel); showExcel();
-    refreshNotes(); render();
+    for (const m of ['MV', 'LV']) if (ST[m].bytes) await analyze(m);
+    render();
   } catch (err) { $('xStat').textContent = 'مش عارف أقرا الملف: ' + err.message; $('xStat').className = 'st err'; }
   e.target.value = '';
 });
@@ -377,16 +388,22 @@ let mode = 'MV';
 async function analyze(m) {
   const s = ST[m], P = PROFILES[m];
   const doc = await pdfjs.getDocument({data: s.bytes.slice()}).promise;
-  s.found = []; s.week = ''; s.out = null;
+  s.found = []; s.sus = []; s.week = ''; s.out = null;
   for (let p = 1; p <= doc.numPages; p++) {
     const r = await pageRows(await doc.getPage(p), P);
     if (r.week && !s.week) s.week = r.week;
     for (const row of r.rows) {
-      if (!/KHARJ/i.test(row.office) || !/ASAS/i.test(row.contr)) continue;
-      row.page = p - 1; row.kind = P.kind(row);
+      if (!/KHARJ/i.test(row.office)) continue;
+      row.page = p - 1;
       row.dOrig = parseDate(row.date);
-      const fx = dateFix[m + row.notifi]; row.dFix = fx ? new Date(fx[0], fx[1] - 1, fx[2]) : null;
-      const d = eff(row); row.day = d ? DAYS[d.getDay()] : '';
+      { const fx = dateFix[m + row.notifi]; row.dFix = fx ? new Date(fx[0], fx[1] - 1, fx[2]) : null; const d = eff(row); row.day = d ? DAYS[d.getDay()] : ''; }
+      if (!/ASAS/i.test(row.contr)) {
+        // مقاول تاني مكتوب، بس المقايسة أو الإشعار موجودين في سجل الأساس → تنبيه
+        const hits = lookup(row.est, row.notifi, m);
+        if (hits.length) { row.susCodes = [...new Set(hits.map(h => h.code))].join('/'); row.susBy = hits.some(h => row.est && h.est === row.est) ? 'المقايسة' : 'الإشعار'; s.sus.push(row); }
+        continue;
+      }
+      row.kind = P.kind(row);
       if (row.kind === 'y') { const n = noteFor(row, m); row.note = n.text; row.miss = n.miss; }
       row.on = true; s.found.push(row);
     }
@@ -410,10 +427,16 @@ function render() {
   $('rows').innerHTML = found.length ? found.map((r, i) => `<tr class="${r.kind}">
     <td><input type="checkbox" data-i="${i}" ${r.on ? 'checked' : ''} aria-label="تعليم الصف"></td>
     <td class="n"><input type="date" class="dt${r.dFix ? ' fixed' : ''}" data-d="${i}" value="${iso(eff(r))}" aria-label="التاريخ">${r.dFix ? `<span class="was">الأصل ${esc(r.date)}</span>` : ''}</td><td>${esc(r.day)}</td><td class="n">${esc(r.notifi)}</td><td class="n">${esc(r.est)}</td>
-    <td class="d">${esc(r.desc)}</td>
+    <td class="d">${esc(r.desc)}${r.forced ? `<span class="tag">مكتوب في الجدول: ${esc(r.contr)} — اتضاف يدوي</span>` : ''}</td>
     <td>${r.kind === 'y' ? `<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}" placeholder="الاستشاري والكود">${r.miss ? '<span class="tag">مش لاقيه في الإكسيل — اكتبه بإيدك</span>' : ''}` : '<span class="st">تلوين + اليوم</span>'}</td></tr>`).join('')
     : '<tr><td colspan="7" class="empty">مفيش صفوف للأساس في الخرج في الملف ده.</td></tr>';
   $('exp').disabled = !found.length;
+  const sus = s.sus || [];
+  $('warn').hidden = !sus.length;
+  $('warn').innerHTML = sus.length ? `<h3>⚠ ${sus.length === 1 ? 'صف في الخرج مكتوب فيه مقاول تاني، بس موجود في سجل الأساس' : `${sus.length} ${sus.length < 11 ? 'صفوف' : 'صف'} في الخرج مكتوب فيها مقاول تاني، بس موجودة في سجل الأساس`}</h3>` + sus.map((r, i) => `<div class="it">
+      <span>${esc(r.date)}</span><span>NOTIFI <b>${esc(r.notifi)}</b></span><span>المقايسة <b>${esc(r.est || '—')}</b></span>
+      <span>المقاول المكتوب: <span class="c">${esc(r.contr || '—')}</span></span><span>لقيته في السجل برقم ${esc(r.susBy)}، الكود <b>${esc(r.susCodes)}</b></span>
+      <button class="ghost" data-add="${i}">ضمّه لصفوف الأساس</button></div>`).join('') : '';
   updSum();
   $('eStat').textContent = s.saved || ''; $('eStat').className = 'st ok';
   if (s.out) preview(s.out); else { $('pvCard').hidden = true; $('pv').innerHTML = ''; }
@@ -429,6 +452,14 @@ $('rows').addEventListener('change', e => {
     if (same) delete dateFix[mode + r.notifi]; else dateFix[mode + r.notifi] = [y, mo, d];
     SS('mvw_datefix', dateFix); ST[mode].out = null; ST[mode].saved = ''; render();
   }
+});
+$('warn').addEventListener('click', e => {
+  const b = e.target.closest('button[data-add]'); if (!b) return;
+  const s = ST[mode], r = s.sus.splice(+b.dataset.add, 1)[0];
+  r.kind = PROFILES[mode].kind(r); r.forced = true; r.on = true;
+  if (r.kind === 'y') { const n = noteFor(r, mode); r.note = n.text; r.miss = n.miss; }
+  s.found.push(r); s.found.sort((a, b2) => a.page - b2.page || b2.top - a.top);
+  s.out = null; s.saved = ''; render();
 });
 $('rows').addEventListener('input', e => {
   const t = e.target; if (!t.dataset.n) return;
