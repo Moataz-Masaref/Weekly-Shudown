@@ -39,7 +39,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 </head>
 <body>
 <div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v18</span></h1>
+<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v19</span></h1>
 <p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
 
 <style>
@@ -377,7 +377,9 @@ async function pageRows(page, P) {
     let est = (get('est').match(/\d{9}/) || [''])[0];
     if (!est) est = ((get('desc') || all).match(/2[56]\d{7}/g) || ['']).pop();
     const dIt = its.find(i => /^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}$/.test(i.s));
-    rows.push({dIt: dIt ? {x: dIt.x, w: dIt.w, by: dIt.by, fh: dIt.fh} : null, notifi: n.s, office: get('office'), date: (all.match(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}/) || [''])[0], desc: get('desc'), rq: get('rq'), contr: get('contr'), est, from: get('from'), to: get('to'), ss: [get('prim'), get('fdr'), get('ss')].filter(Boolean).join(' / '), prim: get('prim'), fdr: get('fdr'), sss: get('ss'), sup: get('sup'), oper: get('oper'), top, bot, left: borderX, right: rightX});
+    const cIts = its.filter(i => colOf(i) === 'contr');
+    const cIt = cIts.length ? {x: Math.min(...cIts.map(i => i.x)), w: Math.max(...cIts.map(i => i.x + i.w)) - Math.min(...cIts.map(i => i.x)), by: cIts[0].by, fh: cIts[0].fh} : null;
+    rows.push({cIt, dIt: dIt ? {x: dIt.x, w: dIt.w, by: dIt.by, fh: dIt.fh} : null, notifi: n.s, office: get('office'), date: (all.match(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}/) || [''])[0], desc: get('desc'), rq: get('rq'), contr: get('contr'), est, from: get('from'), to: get('to'), ss: [get('prim'), get('fdr'), get('ss')].filter(Boolean).join(' / '), prim: get('prim'), fdr: get('fdr'), sss: get('ss'), sup: get('sup'), oper: get('oper'), top, bot, left: borderX, right: rightX});
   });
   if (rows.length) { const hb = rows[0].top; for (const r of rows) r.hb = hb; }
   return {rows, week: wk?.[1]};
@@ -427,7 +429,7 @@ function render() {
   $('rows').innerHTML = found.length ? found.map((r, i) => `<tr class="${r.kind}">
     <td><input type="checkbox" data-i="${i}" ${r.on ? 'checked' : ''} aria-label="تعليم الصف"></td>
     <td class="n"><input type="date" class="dt${r.dFix ? ' fixed' : ''}" data-d="${i}" value="${iso(eff(r))}" aria-label="التاريخ">${r.dFix ? `<span class="was">الأصل ${esc(r.date)}</span>` : ''}</td><td>${esc(r.day)}</td><td class="n">${esc(r.notifi)}</td><td class="n">${esc(r.est)}</td>
-    <td class="d">${esc(r.desc)}${r.forced ? `<span class="tag">مكتوب في الجدول: ${esc(r.contr)} — اتضاف يدوي</span>` : ''}</td>
+    <td class="d">${esc(r.desc)}${r.forced ? `<span class="tag">مكتوب في الجدول: ${esc(r.contr)} — هيتعدّل لـ ASAS في الـ PDF</span>` : ''}</td>
     <td>${r.kind === 'y' ? `<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}" placeholder="الاستشاري والكود">${r.miss ? '<span class="tag">مش لاقيه في الإكسيل — اكتبه بإيدك</span>' : ''}` : '<span class="st">تلوين + اليوم</span>'}</td></tr>`).join('')
     : '<tr><td colspan="7" class="empty">مفيش صفوف للأساس في الخرج في الملف ده.</td></tr>';
   $('exp').disabled = !found.length;
@@ -523,6 +525,12 @@ async function exportPdf(s) {
       pg.drawRectangle({x: Math.min(r.dIt.x, cx - tw / 2) - 1, y: r.bot + 0.6, width: Math.max(r.dIt.w, tw) + 2, height: r.top - r.bot - 1.2, color: rgb(1, 1, 1)});
       pg.drawText(t, {x: cx - tw / 2, y: r.dIt.by, size: fs, font: hv, color: rgb(0.8, 0, 0)});
     }
+    if (r.forced && r.cIt) {
+      // المقاول كان مكتوب غلط واتضاف للأساس يدوي → نكتب ASAS مكانه بالأحمر
+      const t = 'ASAS', fs = Math.min(r.cIt.fh, 7.5), tw = hv.widthOfTextAtSize(t, fs), cx = r.cIt.x + r.cIt.w / 2;
+      pg.drawRectangle({x: Math.min(r.cIt.x, cx - tw / 2) - 1, y: r.bot + 0.6, width: Math.max(r.cIt.w, tw) + 2, height: r.top - r.bot - 1.2, color: rgb(1, 1, 1)});
+      pg.drawText(t, {x: cx - tw / 2, y: r.cIt.by, size: fs, font: hv, color: rgb(0.8, 0, 0)});
+    }
     pg.drawRectangle({x: r.left, y: r.bot, width: r.right - r.left, height: r.top - r.bot, color: rgb(...COL[r.kind]), blendMode: BlendMode.Multiply});
     if (r._im) {
       const png = await doc.embedPng(r._im.url);
@@ -597,10 +605,10 @@ async function summaryPdf() {
   const split = txt => { const codes = (txt.match(/A?\d{3,}[A-Z]?/g) || []).join('/'); const cons = txt.replace(/A?\d{3,}[A-Z]?/g, '').replace(/[\/\s]+$/, '').replace(/\s+/g, ' ').trim(); return {codes, cons}; };
   const COLS = {
     MV: [['NOTIFI', 58, r => r.notifi], ['PRIM', 32, r => r.prim], ['FDR', 32, r => r.fdr], ['PLANNED DATE', 62, r => showDate(r)],
-         ['FROM', 34, r => r.from], ['TO', 34, r => r.to], ['DESCRIPTION', 0, r => r.desc, 'wrap'], ['RQSTD BY', 42, r => r.rq], ['CONTR', 50, r => r.contr],
+         ['FROM', 34, r => r.from], ['TO', 34, r => r.to], ['DESCRIPTION', 0, r => r.desc, 'wrap'], ['RQSTD BY', 42, r => r.rq], ['CONTR', 50, r => r.forced ? 'ASAS' : r.contr],
          ['CONSLT', 52, r => r.est], ['OPER', 50, r => r.oper], ['الاستشاري', 62, r => r._cons, 'ar'], ['الكود', 58, r => r._codes, 'code']],
     LV: [['NOTIF', 58, r => r.notifi], ['S.S', 38, r => r.sss], ['SH-DATE', 52, r => showDate(r)], ['T:ST', 32, r => r.from], ['T:END', 32, r => r.to],
-         ['SCHEME DESCRIPTION', 0, r => r.desc, 'wrap'], ['SCHEME', 54, r => r.est], ['REQUESTD BY', 62, r => r.rq], ['SUP', 58, r => r.sup], ['CONSTRUCTION', 58, r => r.contr],
+         ['SCHEME DESCRIPTION', 0, r => r.desc, 'wrap'], ['SCHEME', 54, r => r.est], ['REQUESTD BY', 62, r => r.rq], ['SUP', 58, r => r.sup], ['CONSTRUCTION', 58, r => r.forced ? 'ASAS' : r.contr],
          ['OPRT', 52, r => r.oper], ['الكود', 58, r => r._codes, 'code']],
   };
   const pages = [];
