@@ -39,7 +39,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 </head>
 <body>
 <div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v22</span></h1>
+<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v23</span></h1>
 <p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
 
 <style>
@@ -52,6 +52,13 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 .st{font-size:14px;color:var(--mute)}.st.ok{color:var(--ac)}.st.err{color:var(--bad)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:14px 0 0}
 .sw{display:inline-block;width:18px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:6px;border:1px solid #0002}
+.sw.pk{width:30px;height:20px;border-radius:6px;padding:0;min-height:0;cursor:pointer;vertical-align:-5px;box-shadow:0 1px 2px #0002}
+.lgh{color:var(--mute);font-size:12.5px}
+.pal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.pal b{font-size:13px;margin-inline-end:4px}
+.pal button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid #0002;cursor:pointer}
+.pal button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.pal .rst{width:auto;border-radius:10px;padding:0 12px;background:transparent;color:var(--mute);border:1px solid var(--line);font-size:13px}
 </style>
 <div class="tabs" role="tablist">
   <button role="tab" id="tabMV" data-m="MV" aria-selected="true">MV</button>
@@ -70,10 +77,12 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
   </div>
 </div>
 <div class="legend">
-  <span><i class="sw" style="background:var(--y)"></i>إيصال / إحلال (بيتكتب جنبه اليوم والاستشاري والكود)</span>
-  <span id="lgP"><i class="sw" style="background:var(--p)"></i>فحص كيبل Test Cable</span>
-  <span><i class="sw" style="background:var(--b)"></i>صيانة</span>
+  <span><button type="button" class="sw pk" data-k="y" style="background:var(--y)" title="غيّر اللون"></button>إيصال / إحلال (بيتكتب جنبه اليوم والاستشاري والكود)</span>
+  <span id="lgP"><button type="button" class="sw pk" data-k="p" style="background:var(--p)" title="غيّر اللون"></button>فحص كيبل Test Cable</span>
+  <span><button type="button" class="sw pk" data-k="b" style="background:var(--b)" title="غيّر اللون"></button>صيانة</span>
+  <span class="lgh">🎨 دوس على اللون عشان تغيّره</span>
 </div>
+<div class="pal" id="pal" hidden></div>
 
 <style>
 .res{margin-top:18px}
@@ -276,6 +285,21 @@ function lookup(est, notifi, m) {
   }
   return hits;
 }
+/* v23: مطابقة المقايسة ورقم الفصل (الإشعار) مع سجل الأساس — بندوّر على كل الأرقام اللي في الصف */
+function xCheck(row) {
+  if (!excel) return null;
+  const txt = (row.est || '') + ' ' + (row.notifi || '') + ' ' + (row.txt || '');
+  const ests = [...new Set(txt.match(/\b\d{9}\b/g) || [])].filter(e => !/^41/.test(e));
+  const nots = [...new Set(txt.match(/\b41\d{8}\b/g) || [])];
+  const byE = excel.rows.filter(r => r.est && ests.includes(r.est)), byN = excel.rows.filter(r => r.nots.some(n => nots.includes(n)));
+  if (!byE.length && !byN.length) return null;
+  const both = byE.filter(r => byN.includes(r));
+  const codes = a => [...new Set(a.map(h => h.code))].join('/');
+  if (both.length) return {hits: both, st: 'both', txt: 'المقايسة ورقم الفصل متطابقين في السجل', codes: codes(both)};
+  if (byE.length && byN.length) return {hits: byE.concat(byN), st: 'conflict', txt: `تعارض: المقايسة ${byE[0].est} في السجل، بس رقم الفصل تابع لمقايسة ${byN[0].est || '؟'}`, codes: codes(byE.concat(byN))};
+  if (byE.length) return {hits: byE, st: 'est', txt: 'لقيت المقايسة في السجل' + (nots.length ? '، ورقم الفصل مش مسجل عليها' : ''), codes: codes(byE)};
+  return {hits: byN, st: 'not', txt: 'لقيت رقم الفصل في السجل' + (ests.length ? `، بس على مقايسة تانية (${byN[0].est || '؟'})` : ''), codes: codes(byN)};
+}
 function noteFor(row, m) {
   const hits = lookup(row.est, row.notifi, m);
   if (!hits.length) return {text: manual[row.est || row.notifi] || '', miss: true};
@@ -404,7 +428,7 @@ async function pageRows(page, P) {
     const pos = it => it ? {x: it.x, w: it.w, by: it.by, fh: it.fh} : null;
     const cIts = its.filter(i => colOf(i) === 'contr');
     const cIt = cIts.length ? {x: Math.min(...cIts.map(i => i.x)), w: Math.max(...cIts.map(i => i.x + i.w)) - Math.min(...cIts.map(i => i.x)), by: cIts[0].by, fh: cIts[0].fh} : null;
-    rows.push({cIt, nIt: pos(n), eIt: pos(eIt0), dIt: dIt ? {x: dIt.x, w: dIt.w, by: dIt.by, fh: dIt.fh} : null, notifi: n.s, office: get('office'), date: (all.match(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}/) || [''])[0], desc: get('desc'), rq: get('rq'), contr: get('contr'), est, from: get('from'), to: get('to'), ss: [get('prim'), get('fdr'), get('ss')].filter(Boolean).join(' / '), prim: get('prim'), fdr: get('fdr'), sss: get('ss'), sup: get('sup'), oper: get('oper'), top, bot, left: borderX, right: rightX});
+    rows.push({txt: all, cIt, nIt: pos(n), eIt: pos(eIt0), dIt: dIt ? {x: dIt.x, w: dIt.w, by: dIt.by, fh: dIt.fh} : null, notifi: n.s, office: get('office'), date: (all.match(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}/) || [''])[0], desc: get('desc'), rq: get('rq'), contr: get('contr'), est, from: get('from'), to: get('to'), ss: [get('prim'), get('fdr'), get('ss')].filter(Boolean).join(' / '), prim: get('prim'), fdr: get('fdr'), sss: get('ss'), sup: get('sup'), oper: get('oper'), top, bot, left: borderX, right: rightX});
   });
   if (rows.length) { const hb = rows[0].top; for (const r of rows) r.hb = hb; }
   return {rows, week: wk?.[1]};
@@ -430,11 +454,12 @@ async function analyze(m) {
       { const nf = numFix[m + row.notifiOrig]; if (nf?.n) { row.notifi = nf.n; row.nFix = true; } if (nf?.e) { row.est = nf.e; row.eFix = true; } }
       if (!/ASAS/i.test(row.contr)) {
         // مقاول تاني مكتوب، بس المقايسة أو الإشعار موجودين في سجل الأساس → تنبيه
-        const hits = lookup(row.est, row.notifi, m);
-        if (hits.length) { row.susCodes = [...new Set(hits.map(h => h.code))].join('/'); row.susBy = hits.some(h => row.est && h.est === row.est) ? 'المقايسة' : 'الإشعار'; s.sus.push(row); }
+        const x = xCheck(row);
+        if (x) { row.susCodes = x.codes; row.susBy = x.txt; row.xSt = x.st; s.sus.push(row); }
         continue;
       }
       row.kind = P.kind(row);
+      { const x = xCheck(row); row.xWarn = x && x.st === 'conflict' ? x.txt : ''; }
       if (row.kind === 'y') { const n = noteFor(row, m); row.note = n.text; row.miss = n.miss; }
       row.on = true; s.found.push(row); sq.row = row;
     }
@@ -509,15 +534,16 @@ function render() {
   $('rows').innerHTML = found.length ? found.map((r, i) => `<tr class="${r.kind}${dBad.has(r) ? ' dbad' : ''}">
     <td><input type="checkbox" data-i="${i}" ${r.on ? 'checked' : ''} aria-label="تعليم الصف"></td>
     <td class="n"><input type="date" class="dt${r.dFix ? ' fixed' : ''}" data-d="${i}" value="${iso(eff(r))}" aria-label="التاريخ">${r.dFix ? `<span class="was">الأصل ${esc(r.date)}</span>` : ''}${dBad.has(r) ? `<span class="dflag">⚠ ${dBad.get(r).type === 'out' ? 'برا أيام الأسبوع' : 'مش في ترتيبه'}</span>` : ''}</td><td>${esc(r.day)}</td><td class="n">${numCell(r, i, 'n')}</td><td class="n">${numCell(r, i, 'e')}</td>
-    <td class="d">${esc(r.desc)}${r.forced ? `<span class="tag">مكتوب في الجدول: ${esc(r.contr)} — هيتعدّل لـ ASAS في الـ PDF</span>` : ''}</td>
+    <td class="d">${esc(r.desc)}${r.xWarn ? `<span class="tag">⚠ ${esc(r.xWarn)}</span>` : ''}${r.forced ? `<span class="tag">مكتوب في الجدول: ${esc(r.contr)} — هيتعدّل لـ ASAS في الـ PDF</span>` : ''}</td>
     <td>${r.kind === 'y' ? `<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}" placeholder="الاستشاري والكود">${r.miss ? '<span class="tag">مش لاقيه في الإكسيل — اكتبه بإيدك</span>' : ''}` : '<span class="st">تلوين + اليوم</span>'}</td></tr>`).join('')
     : '<tr><td colspan="7" class="empty">مفيش صفوف للأساس في الخرج في الملف ده.</td></tr>';
   $('exp').disabled = !found.length;
   const sus = s.sus || [];
   $('warn').hidden = !sus.length;
-  $('warn').innerHTML = sus.length ? `<h3>⚠ ${sus.length === 1 ? 'صف في الخرج مكتوب فيه مقاول تاني، بس موجود في سجل الأساس' : `${sus.length} ${sus.length < 11 ? 'صفوف' : 'صف'} في الخرج مكتوب فيها مقاول تاني، بس موجودة في سجل الأساس`}</h3>` + sus.map((r, i) => `<div class="it">
+  if (!sus.length && !excel && s.bytes) { $('warn').hidden = false; $('warn').innerHTML = '<h3>ℹ ارفع ملف الإكسيل</h3><div class="it">عشان الأداة تراجع كل مقايسات الخرج المكتوبة باسم مقاول تاني، وتطابق المقايسة ورقم الفصل مع سجل الأساس.</div>'; }
+  else $('warn').innerHTML = sus.length ? `<h3>⚠ ${sus.length === 1 ? 'صف في الخرج مكتوب فيه مقاول تاني، بس موجود في سجل الأساس' : `${sus.length} ${sus.length < 11 ? 'صفوف' : 'صف'} في الخرج مكتوب فيها مقاول تاني، بس موجودة في سجل الأساس`}</h3>` + sus.map((r, i) => `<div class="it">
       <span>${esc(r.date)}</span><span>NOTIFI <b>${esc(r.notifi)}</b></span><span>المقايسة <b>${esc(r.est || '—')}</b></span>
-      <span>المقاول المكتوب: <span class="c">${esc(r.contr || '—')}</span></span><span>لقيته في السجل برقم ${esc(r.susBy)}، الكود <b>${esc(r.susCodes)}</b></span>
+      <span>المقاول المكتوب: <span class="c">${esc(r.contr || '—')}</span></span><span class="${r.xSt === 'conflict' ? 'c' : ''}">${esc(r.susBy)} — الكود <b>${esc(r.susCodes)}</b></span>
       <button class="ghost" data-add="${i}">ضمّه لصفوف الأساس</button></div>`).join('') : '';
   updSum();
   $('eStat').textContent = s.saved || ''; $('eStat').className = 'st ok';
@@ -681,6 +707,19 @@ $('exp').addEventListener('click', async () => {
 /* ---------- Weekly summary table ---------- */
 const KIND = {y: 'إيصال / إحلال', p: 'فحص كيبل', b: 'صيانة'};
 const KCOL = {y: '#fff7a8', p: '#e6d9f7', b: '#d3ecff'};
+/* v23: ألوان التظليل (درجات فاتحة) — بتتحفظ على الجهاز */
+const PAL = ['#fff7a8', '#ffe2b8', '#ffd6dc', '#f3d9f7', '#e6d9f7', '#d3ecff', '#c9f0ee', '#d9f5c8', '#eef2c2', '#e9edf0'];
+const DEF_COL = {y: '#fff7a8', p: '#e6d9f7', b: '#d3ecff'}, KNAME = {y: 'إيصال / إحلال', p: 'فحص كيبل', b: 'صيانة'};
+let uCol = Object.assign({}, DEF_COL, LS('ws_colors') || {}), palK = null;
+const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+function applyCols() { for (const k of ['y', 'p', 'b']) { KCOL[k] = uCol[k]; COL[k] = hex3(uCol[k]); document.documentElement.style.setProperty('--' + k, uCol[k]); } }
+function paintPal() {
+  const p = $('pal'); p.hidden = !palK; if (!palK) return;
+  p.innerHTML = `<b>لون ${KNAME[palK]}:</b>` + PAL.map(c => `<button type="button" data-c="${c}" style="background:${c}" class="${uCol[palK] === c ? 'on' : ''}" title="${c}"></button>`).join('') + `<button type="button" class="rst" data-c="${DEF_COL[palK]}">الافتراضي</button>`;
+}
+applyCols();
+document.querySelector('.legend').addEventListener('click', e => { const b = e.target.closest('.pk'); if (!b) return; palK = palK === b.dataset.k ? null : b.dataset.k; paintPal(); });
+$('pal').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b || !palK) return; uCol[palK] = b.dataset.c; SS('ws_colors', uCol); applyCols(); paintPal(); for (const m of ['MV', 'LV']) { ST[m].out = null; ST[m].saved = ''; } });
 function sumRows() {
   const out = [];
   for (const m of ['MV', 'LV']) for (const r of ST[m].found || []) {
