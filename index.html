@@ -39,7 +39,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 </head>
 <body>
 <div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v24</span></h1>
+<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v25</span></h1>
 <p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
 
 <style>
@@ -175,6 +175,13 @@ tr.dbad input.dt[type=date]{border-color:#d93025}
         <option value="Noto Kufi Arabic">Noto Kufi</option>
       </select></label>
     <span class="fprev" id="fontPrev">الأحد الصخرة 4021</span>
+    <label class="fpick">شكل الملاحظة
+      <select id="noteStyle">
+        <option value="text">① نص أحمر</option>
+        <option value="badge">② بطاقة بإطار</option>
+        <option value="two">③ سطرين</option>
+        <option value="col">④ عمود ملاحظات الأساس</option>
+      </select></label>
     <button id="exp" disabled>تصدير PDF بعد التعديل</button>
     <span class="st" id="eStat"></span>
   </div>
@@ -446,13 +453,14 @@ async function pageRowsV2(page, P, prev) {
   const wk = items.map(i => i.s.match(P.week)).find(Boolean) || items.map(i => i.s.match(/Outages\s*No\.?\s*(\d+)|رقم\s*(\d+)\s*$/i)).find(Boolean);
   const week = wk ? (wk[1] || wk[2]) : undefined;
   const hd = findHeader(items);
-  let cols, headY, fh;
+  let cols, headY, fh, hBox = null;
   if (hd) {
     fh = hd.c.fh;
     const hit = hd.band.filter(i => fieldOf(i.s) || splitHead(i).some(t => t.k));
     const y0 = Math.min(...hit.map(i => i.cy)) - fh * 0.7, y1 = Math.max(...hit.map(i => i.cy)) + fh * 0.7;
     const band = hd.band.filter(i => i.cy >= y0 && i.cy <= y1);
     cols = headLabels(band, fh); headY = Math.min(...band.map(i => i.cy)) + 1;
+    hBox = {top: Math.max(...band.map(i => i.cy)) + fh * 1.0, bot: headY - 1 - fh * 0.9};
   } else if (prev && prev.cols) {
     // صفحة من غير عناوين: نكمّل بأعمدة الصفحة اللي قبلها
     cols = prev.cols.map(c => ({...c})); fh = prev.fh; headY = Infinity;
@@ -497,6 +505,17 @@ async function pageRowsV2(page, P, prev) {
     if (px <= px1) { let n = 0, t = 0; for (let py = by0; py <= by1; py += 2) { t++; if (lum(px, py) < 238) n++; } on = n / t > 0.82; }
     if (on && run < 0) run = px;
     if (!on && run >= 0) { if (px - run <= thin) vl.push(toPdf((run + px - 1) / 2, 0)[0]); run = -1; }
+  }
+  // صندوق صف العناوين بالظبط (من لون خلفيته) — لعمود "ملاحظات الأساس"
+  if (hBox) {
+    const c0 = cols.reduce((a, c) => c.r - c.l > a.r - a.l ? c : a);
+    const [hx] = toPx(c0.l + 1, 0), [, hy] = toPx(0, (hBox.top + hBox.bot) / 2);
+    if (hx > 0 && hx < W && hy > 0 && hy < H && lum(hx, hy) < 238) {
+      let a = hy, b = hy;
+      while (a > 0 && lum(hx, a - 1) < 238) a--;
+      while (b < H - 1 && lum(hx, b + 1) < 238) b++;
+      if (b - a > fh * S && b - a < fh * S * 8) hBox = {top: toPdf(0, a)[1], bot: toPdf(0, b)[1]};
+    }
   }
   // ---- توزيع النص على الأعمدة ----
   let bounds = null;
@@ -612,7 +631,7 @@ async function pageRowsV2(page, P, prev) {
     return {txt: all, cIt, nIt: pos(n), eIt: pos(eIt0), dIt: pos(dIt), notifi: n.s, office, date: dm ? dm[0] : '', desc: get('desc'), rq: get('rq'), contr: get('contr'), est,
       from: get('from'), to: get('to'), ss: [get('prim'), get('fdr')].filter(Boolean).join(' / '), prim: get('prim'), fdr: get('fdr'), sss: '', sup: get('sup'), oper: get('oper'), top, bot, left, right, type: get('type')};
   });
-  if (rows.length) { const hb = rows[0].top; for (const r of rows) r.hb = hb; }
+  if (rows.length) { const hb = rows[0].top; for (const r of rows) { r.hb = hb; r.hBox = hBox; } }
   return {rows, week, layout: {cols, fh, fp, vlines: vl.length, hlines: lines.length}};
 }
 async function pageRows(page, P, prev) {
@@ -907,19 +926,44 @@ $('pIn').addEventListener('change', async e => {
 /* ---------- Export ---------- */
 /* v20: اختيار خط الملاحظات (بيتحفظ على الجهاز) */
 let NOTE_FONT = LS('ws_note_font') || 'Tahoma';
+let NOTE_STYLE = LS('ws_note_style') || 'text';   // v25: شكل الملاحظة
 const fontStack = f => `"${f}", Tahoma, "IBM Plex Sans Arabic", Arial, sans-serif`;
 function paintFontPrev() { const p = $('fontPrev'); if (p) p.style.fontFamily = fontStack(NOTE_FONT); }
 async function ensureNoteFont() { try { await document.fonts.load(`bold 44px "${NOTE_FONT}"`, 'الأحد 123'); } catch {} }
 $('noteFont').value = NOTE_FONT; if ($('noteFont').value !== NOTE_FONT) { NOTE_FONT = 'Tahoma'; $('noteFont').value = NOTE_FONT; }
 paintFontPrev();
+$('noteStyle').value = NOTE_STYLE;
+$('noteStyle').addEventListener('change', e => { NOTE_STYLE = e.target.value; SS('ws_note_style', NOTE_STYLE); for (const m of ['MV', 'LV']) { ST[m].out = null; ST[m].saved = ''; } });
 $('noteFont').addEventListener('change', async e => { NOTE_FONT = e.target.value; SS('ws_note_font', NOTE_FONT); await ensureNoteFont(); paintFontPrev(); });
-function notePng(text) {
-  const c = document.createElement('canvas'), x = c.getContext('2d');
-  const font = 'bold 44px ' + fontStack(NOTE_FONT);
-  x.font = font; const w = Math.ceil(x.measureText(text).width) + 8;
-  c.width = w; c.height = 60; x.font = font; x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
-  x.fillStyle = '#e00000'; x.fillText(text, w - 4, 31);
-  return {url: c.toDataURL('image/png'), ratio: w / 60};
+function notePng(text, st, day, note) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), fs = fontStack(NOTE_FONT);
+  if (st === 'badge') {
+    const F1 = 'bold 80px ' + fs; x.font = F1;
+    const dw = x.measureText(day).width + 36, nw = note ? x.measureText(note).width + 28 : 0, w = Math.ceil(dw + nw + 24), H = 120;
+    c.width = w; c.height = H; x.font = F1; x.direction = 'rtl'; x.textBaseline = 'middle';
+    x.fillStyle = '#fff'; x.strokeStyle = '#e00000'; x.lineWidth = 7; rr(4, 4, w - 8, H - 8, 24); x.fill(); x.stroke();
+    x.fillStyle = '#e00000'; rr(w - 14 - dw, 16, dw, H - 32, 16); x.fill();
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(day, w - 14 - dw / 2, H / 2 + 4);
+    if (note) { x.fillStyle = '#b00000'; x.textAlign = 'right'; x.fillText(note, w - 14 - dw - 14, H / 2 + 4); }
+    return {url: c.toDataURL('image/png'), ratio: w / H};
+    function rr(a, b, ww, hh, r) { x.beginPath(); x.roundRect(a, b, ww, hh, r); }
+  }
+  if (st === 'two' && note) {
+    const F = 'bold 88px ' + fs; x.font = F; const w2 = x.measureText(note).width, w1 = x.measureText(day).width;
+    const w = Math.ceil(Math.max(w1, w2)) + 16, H = 220; c.width = w; c.height = H; x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
+    x.font = F; x.fillStyle = '#e00000'; x.fillText(day, w - 8, 58); x.fillText(note, w - 8, 162);
+    return {url: c.toDataURL('image/png'), ratio: w / H};
+  }
+  const font = 'bold 88px ' + fs;
+  x.font = font; const w = Math.ceil(x.measureText(text).width) + 16;
+  c.width = w; c.height = 120; x.font = font; x.direction = 'rtl'; x.textAlign = st === 'col' ? 'center' : 'right'; x.textBaseline = 'middle';
+  x.fillStyle = st === 'col' ? '#c00000' : '#e00000'; x.fillText(text, st === 'col' ? w / 2 : w - 8, 62);
+  return {url: c.toDataURL('image/png'), ratio: w / 120};
+}
+function headPng(text, bg) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), F = 'bold 80px ' + fontStack(NOTE_FONT);
+  x.font = F; const w = Math.ceil(x.measureText(text).width) + 20; c.width = w; c.height = 110; x.font = F; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#fff'; x.fillText(text, w / 2, 58); return {url: c.toDataURL('image/png'), ratio: w / 110};
 }
 async function exportPdf(s) {
   const {PDFDocument, rgb, BlendMode} = PDFLib;
@@ -930,13 +974,23 @@ async function exportPdf(s) {
   // نجهز الملاحظات الأول عشان نعرف محتاجين هامش قد إيه
   // حجم خط واحد للملاحظات في الملف كله (حسب ارتفاع الصف المعتاد) عشان ميبقاش صف كبير وصف صغير
   const rh = rows.map(r => r.top - r.bot).sort((p, q) => p - q), medH = rh.length ? rh[Math.floor(rh.length / 2)] : 9;
-  const NH = Math.max(5.5, Math.min(7.2, medH * 0.68));
+  // v25: حجم الملاحظة على قد خط الجدول نفسه وارتفاع الصف (مش رقم ثابت صغير)
+  const fhs = rows.map(r => r.nIt && r.nIt.fh).filter(Boolean).sort((p, q) => p - q), fhMed = fhs.length ? fhs[Math.floor(fhs.length / 2)] : 6;
+  const NH = Math.max(5.5, Math.min(medH * 0.78, fhMed * 1.45));
   for (const r of rows) {
     // جنب كل الصفوف بيتكتب اليوم، والإيصال بياخد الاستشاري والكود كمان
     const txt = `${r.day} ${r.kind === 'y' ? (r.note || '').replace(/(A?\d{3,}[A-Z]?(\/A?\d{3,}[A-Z]?)*)/g, '\u2066$1\u2069') : ''}`.trim();
     if (!txt) continue;
-    r._im = notePng(txt); r._h = NH; r._w = r._h * r._im.ratio;
+    const st = NOTE_STYLE === 'two' && medH < fhMed * 2.3 ? 'text' : NOTE_STYLE;
+    const noteT = r.kind === 'y' ? (r.note || '').replace(/(A?\d{3,}[A-Z]?(\/A?\d{3,}[A-Z]?)*)/g, '\u2066$1\u2069') : '';
+    r._st = st; r._im = notePng(txt, st, r.day, noteT);
+    r._h = st === 'two' && noteT ? Math.min(medH * 0.86, fhMed * 2.5) : st === 'badge' ? Math.min(medH * 0.8, fhMed * 1.6) : st === 'col' ? Math.min(medH * 0.7, fhMed * 1.25) : NH;
+    r._w = r._h * r._im.ratio;
   }
+  // عمود الملاحظات: عرض واحد لكل الصفحة
+  const colW = {};
+  if (NOTE_STYLE === 'col') rows.forEach(r => { if (r._im) colW[r.page] = Math.max(colW[r.page] || 0, r._w + r._h * 1.2, (r.hBox ? (r.hBox.top - r.hBox.bot) * 0.45 * 7 : 40)); });
+  rows.forEach(r => { if (r._im && NOTE_STYLE === 'col') r._w = colW[r.page]; });
   // لو الجدول لازق في حافة الصفحة ومفيش مكان للملاحظة: نوسّع الصفحة من الشمال
   pages.forEach((pg, i) => {
     const pr = rows.filter(r => r.page === i && r._im); if (!pr.length) return;
@@ -972,8 +1026,22 @@ async function exportPdf(s) {
     pg.drawRectangle({x: r.left, y: r.bot, width: r.right - r.left, height: r.top - r.bot, color: rgb(...COL[r.kind]), blendMode: BlendMode.Multiply});
     if (r._im) {
       const png = await doc.embedPng(r._im.url);
-      pg.drawImage(png, {x: r.left - 2 - r._w, y: (r.top + r.bot) / 2 - r._h / 2, width: r._w, height: r._h});
+      if (r._st === 'col') {
+        const cw = r._w, x0 = r.left - cw, iw = Math.min(cw - r._h * 0.6, r._h * r._im.ratio);
+        pg.drawRectangle({x: x0, y: r.bot, width: cw, height: r.top - r.bot, color: rgb(...COL[r.kind]), borderColor: rgb(0.55, 0.6, 0.65), borderWidth: 0.6});
+        pg.drawImage(png, {x: x0 + (cw - iw) / 2, y: (r.top + r.bot) / 2 - (iw / r._im.ratio) / 2, width: iw, height: iw / r._im.ratio});
+      } else pg.drawImage(png, {x: r.left - 2 - r._w, y: (r.top + r.bot) / 2 - r._h / 2, width: r._w, height: r._h});
       delete r._im;
+    }
+  }
+  if (NOTE_STYLE === 'col') {
+    const done = new Set();
+    for (const r of rows) {
+      if (done.has(r.page) || !r.hBox || !colW[r.page]) continue; done.add(r.page);
+      const pg = pages[r.page], cw = colW[r.page], hb = r.hBox, hh = hb.top - hb.bot;
+      pg.drawRectangle({x: r.left - cw, y: hb.bot, width: cw, height: hh, color: rgb(0.78, 0.05, 0.05), borderColor: rgb(0.55, 0.6, 0.65), borderWidth: 0.6});
+      const im = headPng('ملاحظات الأساس'), ih = Math.min(hh * 0.5, (cw * 0.9) / im.ratio);
+      pg.drawImage(await doc.embedPng(im.url), {x: r.left - cw + (cw - ih * im.ratio) / 2, y: hb.bot + (hh - ih) / 2, width: ih * im.ratio, height: ih});
     }
   }
   return await doc.save();
