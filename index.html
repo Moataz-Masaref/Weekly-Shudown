@@ -623,7 +623,15 @@ async function pageRowsV2(page, P, prev) {
     if (!est) est = ((get('desc') || '').match(/2[56]\d{7}/g) || ['']).pop();
     const dTxt = get('date') || all, dm = dTxt.match(DATE_RE);
     const dIt = its.find(i => DATE_RE.test(i.s) && (!K('date').length || K('date').includes(colOfX(i))));
-    const eIt0 = est && its.find(i => i.s.includes(est) && i !== n);
+    let eIt0 = est && its.find(i => i.s.includes(est) && i !== n);
+    if (!eIt0 && estC.length) {
+      // المقايسة ناقصة أو مكتوبة غلط (زي 8 أرقام) → نكتب التعديل في خانة المقايسة نفسها
+      eIt0 = its.filter(i => estC.includes(colOfX(i))).sort((a, b) => b.w - a.w)[0];
+      if (!eIt0) {
+        const b = bounds && bounds.find(b => b.col === estC[0]), l = b ? b.l + 1 : estC[0].l, r = b ? b.r - 1 : estC[0].r;
+        eIt0 = {x: l, w: r - l, by: (top + bot) / 2 - n.fh * 0.35, fh: n.fh};
+      }
+    }
     const pos = it => it ? {x: it.x, w: it.w, by: it.by, fh: it.fh} : null;
     const cIts = its.filter(i => K('contr').includes(colOfX(i)));
     const cIt = cIts.length ? {x: Math.min(...cIts.map(i => i.x)), w: Math.max(...cIts.map(i => i.x + i.w)) - Math.min(...cIts.map(i => i.x)), by: cIts[0].by, fh: cIts[0].fh} : null;
@@ -1006,20 +1014,20 @@ async function exportPdf(s) {
   for (const r of rows) {
     const pg = pages[r.page];
     if (r.dFix && r.dIt) {
-      const t = showDate(r), fs = Math.min(r.dIt.fh, 7.5), tw = hv.widthOfTextAtSize(t, fs), cx = r.dIt.x + r.dIt.w / 2;
+      const t = showDate(r), fs = Math.min(r.dIt.fh, 11), tw = hv.widthOfTextAtSize(t, fs), cx = r.dIt.x + r.dIt.w / 2;
       pg.drawRectangle({x: Math.min(r.dIt.x, cx - tw / 2) - 1, y: r.bot + 0.6, width: Math.max(r.dIt.w, tw) + 2, height: r.top - r.bot - 1.2, color: rgb(1, 1, 1)});
       pg.drawText(t, {x: cx - tw / 2, y: r.dIt.by, size: fs, font: hv, color: rgb(0.8, 0, 0)});
     }
     for (const [on, it, t] of [[r.nFix, r.nIt, r.notifi], [r.eFix, r.eIt, r.est]]) {
       if (!on || !it || !t) continue;
       // v21: رقم إشعار / مقايسة اتعدّل → نغطي القديم ونكتب الجديد بالأحمر
-      const fs = Math.min(it.fh, 7.5), tw = hv.widthOfTextAtSize(t, fs), cx = it.x + it.w / 2;
+      const fs = Math.min(it.fh, 11), tw = hv.widthOfTextAtSize(t, fs), cx = it.x + it.w / 2;
       pg.drawRectangle({x: Math.min(it.x, cx - tw / 2) - 1, y: r.bot + 0.6, width: Math.max(it.w, tw) + 2, height: r.top - r.bot - 1.2, color: rgb(1, 1, 1)});
       pg.drawText(t, {x: cx - tw / 2, y: it.by, size: fs, font: hv, color: rgb(0.8, 0, 0)});
     }
     if (r.forced && r.cIt) {
       // المقاول كان مكتوب غلط واتضاف للأساس يدوي → نكتب ASAS مكانه بالأحمر
-      const t = 'ASAS', fs = Math.min(r.cIt.fh, 7.5), tw = hv.widthOfTextAtSize(t, fs), cx = r.cIt.x + r.cIt.w / 2;
+      const t = 'ASAS', fs = Math.min(r.cIt.fh, 11), tw = hv.widthOfTextAtSize(t, fs), cx = r.cIt.x + r.cIt.w / 2;
       pg.drawRectangle({x: Math.min(r.cIt.x, cx - tw / 2) - 1, y: r.bot + 0.6, width: Math.max(r.cIt.w, tw) + 2, height: r.top - r.bot - 1.2, color: rgb(1, 1, 1)});
       pg.drawText(t, {x: cx - tw / 2, y: r.cIt.by, size: fs, font: hv, color: rgb(0.8, 0, 0)});
     }
