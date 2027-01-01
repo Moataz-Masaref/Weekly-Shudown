@@ -39,7 +39,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 </head>
 <body>
 <div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v23</span></h1>
+<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v24</span></h1>
 <p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
 
 <style>
@@ -60,6 +60,35 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 .pal button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .pal .rst{width:auto;border-radius:10px;padding:0 12px;background:transparent;color:var(--mute);border:1px solid var(--line);font-size:13px}
 </style>
+
+<style>
+.lay{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;line-height:1.7}
+.lay.warn{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card))}
+.lay .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.lay .chips span{border-radius:99px;padding:2px 10px;background:color-mix(in srgb,var(--ac) 12%,transparent);font-weight:600}
+.lay .chips span.no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.lay .chips span i{font-style:normal;font-weight:400;color:var(--mute);font-size:12px}
+.lay button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer}
+.mdl[hidden]{display:none}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.mdl .box{background:var(--card);color:var(--ink);border-radius:16px;max-width:760px;width:100%;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.mdl h3{margin:0 0 4px;font-size:18px}.mdl p{margin:0 0 12px;color:var(--mute);font-size:13.5px}
+.mrow{display:grid;grid-template-columns:minmax(120px,1fr) 2fr minmax(150px,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.mrow b{font-size:14px;direction:ltr;text-align:right}.mrow b.nl{color:var(--mute);font-weight:400}
+.mrow .smp{font-size:12.5px;color:var(--mute);direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.mrow select.req{border-color:var(--ac);font-weight:700}
+.mdl .acts{display:flex;gap:8px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap}
+.mdl .acts button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.mdl .acts .pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr 1fr}.mrow .smp{grid-column:1/-1;order:3}}
+</style>
+<div class="mdl" id="mapDlg" hidden><div class="box">
+  <h3>🧩 ربط أعمدة الجدول</h3>
+  <p>اختار كل عمود بيحتوي على إيه. الأعمدة المهمة: رقم الإشعار، رقم المقايسة، التاريخ، المقاول. الأداة هتحفظ الربط ده، ولما ينزل جدول بنفس الشكل هتستخدمه لوحدها.</p>
+  <div id="mapRows"></div>
+  <div class="acts"><button class="pri" id="mapSave">✔ حفظ وإعادة القراءة</button><button id="mapReset">رجّع التعرف التلقائي</button><button id="mapClose">إلغاء</button></div>
+</div></div>
 <div class="tabs" role="tablist">
   <button role="tab" id="tabMV" data-m="MV" aria-selected="true">MV</button>
   <button role="tab" id="tabLV" data-m="LV" aria-selected="false">LV</button>
@@ -73,6 +102,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
   <div class="card">
     <h2 id="pH">٢. جدول الأسبوع MV</h2>
     <div class="st" id="pStat">ارفع ملف MV WEEK اللي جاي من الشركة.</div>
+    <div class="lay" id="lay" hidden></div>
     <label class="file">اختار ملف الـ PDF<input type="file" id="pIn" accept="application/pdf,.pdf"></label>
   </div>
 </div>
@@ -267,6 +297,7 @@ $('xIn').addEventListener('change', async e => {
 
 /* ---------- PDF analysis ---------- */
 function parseDate(s) {
+  const iso = String(s).match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if (iso) return new Date(+iso[1], iso[2] - 1, +iso[3]);
   const m = String(s).match(/(\d{1,2})([\/.\-])(\d{1,2})[\/.\-](\d{4})/); if (!m) return null;
   const a = +m[1], b = +m[3], y = +m[4];
   let mo = a, da = b;
@@ -324,7 +355,277 @@ const PROFILES = {
   },
 };
 
-async function pageRows(page, P) {
+/* ===== v24: محرك عام — يتعرف على أي شكل جدول (العناوين + المحتوى + خطوط الجدول) ===== */
+const FIELDS = [
+  ['num', '#', /^#$|^NO\.?$|^م$/],
+  ['office', 'المكتب', /^OFFICE\b|المكتب|^BRANCH/],
+  ['notifi', 'رقم الإشعار (الفصل)', /^NOTIF|NOTIFICATION|الاشعار|الإشعار|التطفية/],
+  ['desc', 'وصف العمل', /DESCRI|وصف/],
+  ['prim', 'المحطة الرئيسية', /^PRIM|^S\.?\s?S\.?$|المحطة/],
+  ['fdr', 'الفيدر', /^FDR|^FEEDER|المغذي|الفيدر/],
+  ['date', 'التاريخ', /PLANNED|\bDATE\b|SH-DATE|التاريخ/],
+  ['from', 'من', /^FROM\b|^T:?\s?ST|^START/],
+  ['to', 'إلى', /^TO$|^T:?\s?END|^END$/],
+  ['rq', 'نوع الطلب (CONST/MAINT)', /^RQSTD|^REQUEST/],
+  ['type', 'نوع المشروع', /نوع/],
+  ['gen', 'مولد', /GENERATOR/],
+  ['contr', 'المقاول', /^CONTR|^CONSTRUCTION$|المقاول/],
+  ['est', 'رقم المقايسة', /^CONSLT|^SCHEME$|ESTIMATE|المقايسة|^W\.?O\.?$/],
+  ['oper', 'المشغل', /^OPER|^OPRT|المشغل/],
+  ['del', 'نقاط متأثرة', /AFFECTED|DELIVERY/],
+  ['suf', 'المدة', /^SUF\b|DURATION/],
+  ['sup', 'SUP', /^SUP$/],
+  ['loc', 'Location', /^LOCATION/],
+];
+const FLABEL = Object.fromEntries(FIELDS.map(f => [f[0], f[1]]));
+const REQ = ['notifi', 'est', 'date', 'contr'];
+const normL = s => String(s).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').replace(/[:：]$/, '').trim().toUpperCase();
+const fieldOf = s => { const t = normL(s); if (!t) return null; const f = FIELDS.find(([, , re]) => re.test(t)); return f ? f[0] : null; };
+const DATE_RE = /(\d{4}-\d{1,2}-\d{1,2})|(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4})/;
+const CONTR_RE = /\b(AL\s?)?ASAS\b|SAHM|SAHEM|SILVER|BAHSAIN|TAMDEEN|TMDEEN|TAMDYEN|HUDAIF|HODAIF|EMAAR|QASET|QASIT|JANAHAIN|QARSH|ALBA|FANAR|N\/A/i;
+let LAYOUTS = LS('ws_layouts') || {};   // بصمة شكل الجدول → ربط العناوين بالحقول (بيتحفظ لما تأكد الربط)
+
+function textItems(tc) {
+  return tc.items.filter(i => i.str && i.str.trim()).map(i => {
+    const h = Math.abs(i.transform[3]) || i.height || 4;
+    return {s: i.str.trim(), x: i.transform[4], w: i.width, cx: i.transform[4] + i.width / 2, cy: i.transform[5] + h * 0.35, by: i.transform[5], fh: h};
+  });
+}
+// صف العناوين: السطر اللي فيه عنوان رقم الإشعار + أكبر عدد عناوين معروفة
+function findHeader(items) {
+  let best = null;
+  for (const c of items) {
+    if (fieldOf(c.s) !== 'notifi' && !/NOTIF/i.test(c.s)) continue;
+    const band = items.filter(i => Math.abs(i.cy - c.cy) < c.fh * 2.4);
+    const keys = new Set();
+    for (const i of band) { const k = fieldOf(i.s); if (k) keys.add(k); else for (const t of splitHead(i)) if (t.k) keys.add(t.k); }
+    if (keys.size >= 4 && (!best || keys.size > best.n)) best = {c, band, n: keys.size};
+  }
+  return best;
+}
+// عنوان فيه أكتر من كلمة معروفة لازقين (زي "CONSTRUCTION OPRT") → نقسمه
+function splitHead(it) {
+  const tok = it.s.split(/\s+/); if (tok.length < 2) return [{k: fieldOf(it.s), it}];
+  const parts = []; let i = 0, pos = 0;
+  while (i < tok.length) {
+    let hit = null;
+    for (let j = tok.length; j > i && !hit; j--) { const s = tok.slice(i, j).join(' '); const k = fieldOf(s); if (k) hit = {k, s, j}; }
+    if (!hit) return [{k: fieldOf(it.s), it}];
+    parts.push({k: hit.k, s: hit.s, off: pos}); pos += hit.s.length + 1; i = hit.j;
+  }
+  if (parts.length < 2) return [{k: parts[0].k, it}];
+  const L = it.s.length;
+  return parts.map(p => ({k: p.k, it: {...it, s: p.s, x: it.x + it.w * p.off / L, w: it.w * p.s.length / L, cx: it.x + it.w * (p.off + p.s.length / 2) / L}}));
+}
+// نجمع عناوين العمود الواحد (المتقسمة على كذا سطر) في عنوان واحد
+function headLabels(band, fh) {
+  let segs = [];
+  for (const i of band) for (const p of splitHead(i)) segs.push(p.it);
+  segs.sort((a, b) => a.x - b.x);
+  const cols = [];
+  for (const s of segs) {
+    const l = s.x, r = s.x + s.w;
+    const c = cols.find(c => l < c.r - 0.5 && r > c.l + 0.5);   // متداخلين أفقياً = نفس العمود
+    if (c) { c.l = Math.min(c.l, l); c.r = Math.max(c.r, r); c.its.push(s); }
+    else cols.push({l, r, its: [s]});
+  }
+  // كلمتين جنب بعض بمسافة صغيرة ومفيش منهم عنوان لوحده (زي DESCRIPTION WORK) → عنوان واحد
+  cols.sort((a, b) => a.l - b.l);
+  for (let k = 0; k < cols.length - 1; k++) {
+    const a = cols[k], b = cols[k + 1], ta = lab(a), tb = lab(b), ka = fieldOf(ta), kb = fieldOf(tb);
+    if (b.l - a.r < fh * 0.45 && !(ka && kb) && fieldOf(ta + ' ' + tb)) { a.r = b.r; a.its.push(...b.its); cols.splice(k + 1, 1); k--; }
+  }
+  return cols.map(c => { const t = lab(c); return {label: t, k: fieldOf(t), l: c.l, r: c.r, c: (c.l + c.r) / 2}; });
+  function lab(c) { return c.its.slice().sort((p, q) => q.cy - p.cy || p.x - q.x).map(i => i.s).join(' ').replace(/\s+/g, ' ').trim(); }
+}
+function layoutFP(cols) { return cols.map(c => normL(c.label)).filter(Boolean).sort().join('|'); }
+
+async function pageRowsV2(page, P, prev) {
+  const tc = await page.getTextContent();
+  const items = textItems(tc);
+  const wk = items.map(i => i.s.match(P.week)).find(Boolean) || items.map(i => i.s.match(/Outages\s*No\.?\s*(\d+)|رقم\s*(\d+)\s*$/i)).find(Boolean);
+  const week = wk ? (wk[1] || wk[2]) : undefined;
+  const hd = findHeader(items);
+  let cols, headY, fh;
+  if (hd) {
+    fh = hd.c.fh;
+    const hit = hd.band.filter(i => fieldOf(i.s) || splitHead(i).some(t => t.k));
+    const y0 = Math.min(...hit.map(i => i.cy)) - fh * 0.7, y1 = Math.max(...hit.map(i => i.cy)) + fh * 0.7;
+    const band = hd.band.filter(i => i.cy >= y0 && i.cy <= y1);
+    cols = headLabels(band, fh); headY = Math.min(...band.map(i => i.cy)) + 1;
+  } else if (prev && prev.cols) {
+    // صفحة من غير عناوين: نكمّل بأعمدة الصفحة اللي قبلها
+    cols = prev.cols.map(c => ({...c})); fh = prev.fh; headY = Infinity;
+  } else return {rows: [], week};
+  const fp = layoutFP(cols);
+  const saved = LAYOUTS[fp];
+  const applySaved = () => { if (saved) for (const c of cols) { const v = saved[c.label ? normL(c.label) : '@' + Math.round(c.c / 5) * 5]; if (v !== undefined) { c.k = v || null; c.saved = true; c.auto = false; } } };
+  applySaved();
+  const notiRe = /41\d{8}/;
+  const below = items.filter(i => i.cy < headY - 1);
+  // ---- صورة الصفحة: خطوط الجدول الأفقية والرأسية ----
+  const S = 2, vp = page.getViewport({scale: S});
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+  const ctx = cv.getContext('2d', {willReadFrequently: true});
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({canvasContext: ctx, viewport: vp}).promise;
+  const W = cv.width, H = cv.height, img = ctx.getImageData(0, 0, W, H).data;
+  const lum = (px, py) => { const o = (py * W + px) * 4; return (img[o] * 3 + img[o + 1] * 6 + img[o + 2]) / 10; };
+  const toPx = (x, y) => vp.convertToViewportPoint(x, y).map(Math.round);
+  const toPdf = (px, py) => vp.convertToPdfPoint(px, py);
+  const notAll = below.filter(i => notiRe.test(i.s));
+  if (!notAll.length) return {rows: [], week, layout: {cols, fh, fp}};
+  const xs = cols.flatMap(c => [c.l, c.r]).concat(below.filter(i => i.cy >= Math.min(...notAll.map(n => n.cy)) - 20).flatMap(i => [i.x, i.x + i.w]));
+  const X0 = Math.min(...xs) - 6, X1 = Math.max(...xs) + 6;
+  const yTopPdf = isFinite(headY) ? headY + fh * 2.6 : Math.max(...notAll.map(n => n.cy)) + 40;
+  const yBotPdf = Math.min(...notAll.map(n => n.cy)) - 40;
+  let [px0, py0] = toPx(X0, yTopPdf), [px1, py1] = toPx(X1, yBotPdf);
+  px0 = Math.max(0, px0); px1 = Math.min(W - 1, px1); py0 = Math.max(0, py0); py1 = Math.min(H - 1, py1);
+  // خطوط أفقية: صف بيكسلات أغلبه مش أبيض
+  const hl = [], thin = 3 * S;
+  for (let py = py0, run = -1; py <= py1 + 1; py++) {
+    let on = false;
+    if (py <= py1) { let n = 0; for (let px = px0; px <= px1; px += 2) if (lum(px, py) < 238) n++; on = n / ((px1 - px0) / 2 + 1) > 0.72; }
+    if (on && run < 0) run = py;
+    if (!on && run >= 0) { if (py - run <= thin) hl.push(toPdf(0, (run + py - 1) / 2)[1]); else { hl.push(toPdf(0, run)[1], toPdf(0, py - 1)[1]); } run = -1; }
+  }
+  // خطوط رأسية (لحدود الأعمدة)
+  const vl = [];
+  const [, by0] = toPx(0, Math.max(...notAll.map(n => n.cy)) + fh), [, by1] = toPx(0, Math.min(...notAll.map(n => n.cy)) - fh);
+  if (by1 - by0 > 20) for (let px = px0, run = -1; px <= px1 + 1; px++) {
+    let on = false;
+    if (px <= px1) { let n = 0, t = 0; for (let py = by0; py <= by1; py += 2) { t++; if (lum(px, py) < 238) n++; } on = n / t > 0.82; }
+    if (on && run < 0) run = px;
+    if (!on && run >= 0) { if (px - run <= thin) vl.push(toPdf((run + px - 1) / 2, 0)[0]); run = -1; }
+  }
+  // ---- توزيع النص على الأعمدة ----
+  let bounds = null;
+  if (vl.length >= Math.max(3, cols.length * 0.6)) {
+    const v = vl.slice().sort((a, b) => a - b);
+    bounds = [];
+    for (let k = 0; k < v.length - 1; k++) {
+      const l = v[k], r = v[k + 1];
+      const inside = cols.filter(c => c.c > l && c.c < r);
+      if (inside.length) bounds.push({l, r, col: inside.sort((a, b) => (b.k ? 1 : 0) - (a.k ? 1 : 0))[0]});
+      else if (r - l > fh * 1.2) { const nc = {label: '', k: null, l, r, c: (l + r) / 2, blank: true}; cols.push(nc); bounds.push({l, r, col: nc}); }   // عمود من غير عنوان
+    }
+    if (bounds.length < cols.length * 0.6) bounds = null;
+  }
+  const colOfX = it => {
+    if (bounds) { const b = bounds.find(b => it.cx > b.l && it.cx < b.r); if (b) return b.col; }
+    return cols.reduce((best, c) => Math.abs(c.c - it.cx) < Math.abs(best.c - it.cx) ? c : best);
+  };
+  // ---- الحقول من المحتوى لو العنوان مش معروف ----
+  let notiCol = cols.find(c => c.k === 'notifi');
+  const anchorsIn = col => notAll.filter(i => colOfX(i) === col);
+  if (!notiCol || anchorsIn(notiCol).length < notAll.length * 0.5) {
+    const cnt = new Map(); for (const n of notAll) { const c = colOfX(n); cnt.set(c, (cnt.get(c) || 0) + 1); }
+    const top = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (top) { if (notiCol && notiCol !== top[0]) notiCol.k = null; notiCol = top[0]; notiCol.k = 'notifi'; notiCol.auto = true; }
+  }
+  const notis = anchorsIn(notiCol).map(i => ({...i, s: i.s.match(notiRe)[0]})).sort((a, b) => b.cy - a.cy);
+  if (!notis.length) return {rows: [], week, layout: {cols, fh, fp}};
+  // حدود الصفوف
+  const sp = notis.slice(1).map((n, k) => notis[k].cy - n.cy).sort((a, b) => a - b);
+  const med = sp.length ? sp[Math.floor(sp.length / 2)] : fh * 2.5;
+  const lines = hl.filter(y => y < headY - 1);
+  const bands = notis.map((n, k) => {
+    const prevN = notis[k - 1], nextN = notis[k + 1];
+    const capU = Math.min(prevN ? prevN.cy - n.cy : med * 1.6, med * 3), capD = Math.min(nextN ? n.cy - nextN.cy : med * 1.6, med * 3);
+    const up = lines.filter(l => l > n.cy + fh * 0.3 && l < n.cy + capU), dn = lines.filter(l => l < n.cy - fh * 0.3 && l > n.cy - capD);
+    const top = up.length ? Math.min(...up) : n.cy + Math.min(capU, med * 1.25) / 2;
+    const bot = dn.length ? Math.max(...dn) : n.cy - Math.min(capD, med * 1.25) / 2;
+    return {n, top, bot};
+  });
+  let rowTexts = bands.map(({top, bot}) => below.filter(i => i.cy < top && i.cy > bot));
+  if (!bounds) {
+    // مفيش خطوط رأسية: أعمدة من غير عنوان بنلاقيها من تجمّع النص في الصفوف
+    const far = it => cols.every(c => Math.abs(c.c - it.cx) > fh * 1.6 && (it.cx < c.l - 1 || it.cx > c.r + 1));
+    const pts = []; rowTexts.forEach((its, ri) => its.forEach(i => { if (far(i)) pts.push({x: i.cx, ri}); }));
+    pts.sort((a, b) => a.x - b.x);
+    let grp = [];
+    const flush = () => { const rs = new Set(grp.map(p => p.ri)); if (rs.size >= Math.max(2, rowTexts.length * 0.3)) { const c = grp.reduce((a, p) => a + p.x, 0) / grp.length; cols.push({label: '', k: null, l: c - 2, r: c + 2, c, blank: true}); } grp = []; };
+    for (const p of pts) { if (grp.length && p.x - grp[grp.length - 1].x > fh * 1.2) flush(); grp.push(p); }
+    if (grp.length) flush();
+  }
+  applySaved();
+  const colText = (its, col) => its.filter(i => colOfX(i) === col).sort((a, b) => b.cy - a.cy || a.x - b.x).map(i => i.s).join(' ').trim();
+  const guess = (key, test) => {
+    if (cols.some(c => c.k === key) || (saved && Object.values(saved).includes(key))) return;
+    let best = null;
+    for (const c of cols) { if ((c.k && c.k !== key) || c.saved) continue; const n = rowTexts.filter(its => test(colText(its, c))).length; if (n && (!best || n > best.n)) best = {c, n}; }
+    if (best && best.n >= Math.max(2, rowTexts.length * 0.3)) { best.c.k = key; best.c.auto = true; }
+  };
+  guess('date', t => DATE_RE.test(t));
+  guess('est', t => /(^|\D)(?!41)\d{9}(\D|$)/.test(t));
+  guess('contr', t => CONTR_RE.test(t) && !DATE_RE.test(t) && !/\d{6}/.test(t));
+  guess('office', t => /KHARJ|HOTAT|AFLAJ|SULAY|WAD|HARIQ|الخرج/i.test(t));
+  // عيّنات لكل عمود (لشاشة ربط الأعمدة)
+  for (const c of cols) c.samples = rowTexts.slice(0, 4).map(its => colText(its, c)).filter(Boolean).slice(0, 3);
+  // حدود الجدول يمين وشمال
+  let left = null, right = null;
+  {
+    // الحدود = أبعد حاجة من: الخطوط الرأسية، شريط العناوين، النص نفسه
+    const bi = below.filter(i => i.cy > Math.min(...bands.map(b => b.bot)) && i.cy < Math.max(...bands.map(b => b.top)));
+    let l = Math.min(...cols.map(c => c.l), ...bi.map(i => i.x)) - 2.5, r = Math.max(...cols.map(c => c.r), ...bi.map(i => i.x + i.w)) + 2.5;
+    if (bounds) { l = Math.min(l, Math.min(...vl)); r = Math.max(r, Math.max(...vl)); }
+    if (isFinite(headY)) {
+      const [, hy] = toPx(0, headY + fh * 0.6);
+      if (hy > 0 && hy < H) {
+        const ink = px => px >= 0 && px < W && lum(px, hy) < 238;
+        let [a] = toPx(Math.min(...cols.map(c => c.l)), 0), gap = 0, a0 = a; for (let px = a; px > 0; px--) { if (ink(px)) { a = px; gap = 0; } else if (++gap > 3 * S) break; }
+        let [b] = toPx(Math.max(...cols.map(c => c.r)), 0), b0 = b; gap = 0; for (let px = b; px < W; px++) { if (ink(px)) { b = px; gap = 0; } else if (++gap > 3 * S) break; }
+        if (a0 - a > 2 * S) l = Math.min(l, toPdf(a, hy)[0]); if (b - b0 > 2 * S) r = Math.max(r, toPdf(b, hy)[0]);
+      }
+    }
+    left = l; right = r;
+  }
+  if (false) {
+    const bi = below.filter(i => i.cy > Math.min(...bands.map(b => b.bot)) && i.cy < Math.max(...bands.map(b => b.top)));
+    left = Math.min(...cols.map(c => c.l), ...bi.map(i => i.x)) - 2.5; right = Math.max(...cols.map(c => c.r), ...bi.map(i => i.x + i.w)) + 2.5;
+    // نمد لحد حافة الخط الأفقي لو موجود
+    const ly = lines.find(l => l < bands[0].n.cy);
+    if (ly !== undefined) {
+      const [, lpy] = toPx(0, ly);
+      const ink = px => px >= 0 && px < W && (lum(px, lpy) < 238 || (lpy > 0 && lum(px, lpy - 1) < 238) || (lpy < H - 1 && lum(px, lpy + 1) < 238));
+      let [a] = toPx(left, 0), gap = 0; for (let px = a; px > 0; px--) { if (ink(px)) { a = px; gap = 0; } else if (++gap > 3 * S) break; }
+      let [b] = toPx(right, 0); gap = 0; for (let px = b; px < W; px++) { if (ink(px)) { b = px; gap = 0; } else if (++gap > 3 * S) break; }
+      left = Math.min(left, toPdf(a, lpy)[0]); right = Math.max(right, toPdf(b, lpy)[0]);
+    }
+  }
+  const K = k => cols.filter(c => c.k === k);
+  const rows = bands.map(({n, top, bot}, idx) => {
+    const its = rowTexts[idx];
+    const get = k => K(k).map(c => colText(its, c)).filter(Boolean).join(' ').trim();
+    const all = its.map(i => i.s).join(' ');
+    const estC = K('est');
+    let est = (get('est').match(/(?<!\d)(?!41)\d{9}(?!\d)/) || [''])[0];
+    if (!est && !estC.length) est = (all.replace(n.s, '').match(/(?<!\d)2[0-6]\d{7}(?!\d)/) || [''])[0];
+    if (!est) est = ((get('desc') || '').match(/2[56]\d{7}/g) || ['']).pop();
+    const dTxt = get('date') || all, dm = dTxt.match(DATE_RE);
+    const dIt = its.find(i => DATE_RE.test(i.s) && (!K('date').length || K('date').includes(colOfX(i))));
+    const eIt0 = est && its.find(i => i.s.includes(est) && i !== n);
+    const pos = it => it ? {x: it.x, w: it.w, by: it.by, fh: it.fh} : null;
+    const cIts = its.filter(i => K('contr').includes(colOfX(i)));
+    const cIt = cIts.length ? {x: Math.min(...cIts.map(i => i.x)), w: Math.max(...cIts.map(i => i.x + i.w)) - Math.min(...cIts.map(i => i.x)), by: cIts[0].by, fh: cIts[0].fh} : null;
+    const office = K('office').length ? get('office') : (/KHARJ|الخرج/i.test(all) ? 'AL KHARJ' : 'AL KHARJ?');
+    return {txt: all, cIt, nIt: pos(n), eIt: pos(eIt0), dIt: pos(dIt), notifi: n.s, office, date: dm ? dm[0] : '', desc: get('desc'), rq: get('rq'), contr: get('contr'), est,
+      from: get('from'), to: get('to'), ss: [get('prim'), get('fdr')].filter(Boolean).join(' / '), prim: get('prim'), fdr: get('fdr'), sss: '', sup: get('sup'), oper: get('oper'), top, bot, left, right, type: get('type')};
+  });
+  if (rows.length) { const hb = rows[0].top; for (const r of rows) r.hb = hb; }
+  return {rows, week, layout: {cols, fh, fp, vlines: vl.length, hlines: lines.length}};
+}
+async function pageRows(page, P, prev) {
+  if (P === PROFILES.LV) {
+    // LV: الطريقة القديمة المجرّبة الأول، ولو مانفعتش (شكل جديد) المحرك العام
+    const o = await pageRowsOld(page, P); if (o.rows.length) return {...o, layout: prev};
+    try { return await pageRowsV2(page, P, prev); } catch (e) { return {...o, layout: prev}; }
+  }
+  try { const r = await pageRowsV2(page, P, prev); if (r.rows.length) return r; } catch (e) { console.warn('v24 engine', e); }
+  const o = await pageRowsOld(page, P); return {...o, layout: prev};
+}
+
+async function pageRowsOld(page, P) {
   const tc = await page.getTextContent();
   const items = tc.items.filter(i => i.str && i.str.trim()).map(i => {
     const h = Math.abs(i.transform[3]) || i.height || 4;
@@ -439,13 +740,15 @@ let mode = 'MV';
 async function analyze(m) {
   const s = ST[m], P = PROFILES[m];
   const doc = await pdfjs.getDocument({data: s.bytes.slice()}).promise;
-  s.found = []; s.sus = []; s.week = ''; s.out = null; s.seq = [];
+  s.found = []; s.sus = []; s.week = ''; s.out = null; s.seq = []; s.layout = null; s.lastLay = null;
   for (let p = 1; p <= doc.numPages; p++) {
-    const r = await pageRows(await doc.getPage(p), P);
+    const r = await pageRows(await doc.getPage(p), P, s.layout || s.lastLay);
+    if (r.layout && r.layout.cols) s.lastLay = r.layout;
+    if (r.layout && r.layout.cols && r.rows.length && !s.layout) s.layout = r.layout;
     if (r.week && !s.week) s.week = r.week;
     for (const row of r.rows) {
       // v22: كل صفوف الجدول (أي مكتب) بترتيبها، عشان نراجع ترتيب التواريخ
-      const sq = {page: p - 1, top: row.top, d: parseDate(row.date), row: null}; s.seq.push(sq);
+      const sq = {page: p - 1, top: row.top, n: row.notifi, d: parseDate(row.date), row: null}; s.seq.push(sq);
       if (!/KHARJ/i.test(row.office)) continue;
       row.page = p - 1; row.sq = sq;
       row.dOrig = parseDate(row.date);
@@ -523,6 +826,7 @@ function render() {
   if (s.err) { ps.textContent = s.err; ps.className = 'st err'; }
   else if (s.bytes) { ps.textContent = `${s.name} — اتقرا`; ps.className = 'st ok'; }
   else { ps.textContent = `ارفع ملف ${PROFILES[mode].label} اللي جاي من الشركة.`; ps.className = 'st'; }
+  paintLayout(s);
   $('res').hidden = !s.bytes || !!s.err;
   $('resTitle').textContent = `صفوف الأساس ${mode} — الخرج${s.week ? ' — أسبوع ' + s.week : ''} (${found.length} صف)`;
   const DI = dateReview(mode), dBad = new Map(DI.map(x => [x.r, x]));
@@ -861,6 +1165,42 @@ $('sumBtn').addEventListener('click', async () => {
   } catch (err) { console.error(err); $('sumStat').textContent = 'حصلت مشكلة: ' + err.message; }
   $('sumBtn').disabled = false;
 });
+
+/* v24: ملخص شكل الجدول + شاشة ربط الأعمدة */
+function paintLayout(s) {
+  const el = $('lay'), L = s.layout;
+  if (!s.bytes || s.err || !L || !L.cols) { el.hidden = true; return; }
+  const has = k => L.cols.find(c => c.k === k);
+  const miss = REQ.filter(k => !has(k));
+  el.hidden = false; el.className = 'lay' + (miss.length ? ' warn' : '');
+  const chip = k => { const c = has(k); return `<span class="${c ? '' : 'no'}">${c ? '✓' : '✗'} ${FLABEL[k]}${c && c.auto ? ' <i>(من المحتوى)</i>' : ''}${c && c.saved ? ' <i>(محفوظ)</i>' : ''}</span>`; };
+  el.innerHTML = (miss.length ? `<b>⚠️ مش لاقي ${miss.map(k => FLABEL[k]).join(' و')} في الجدول ده — اربط الأعمدة عشان النتيجة تبقى صح.</b>` : `🧩 شكل الجدول اتعرف (${L.cols.length} عمود)${LAYOUTS[L.fp] ? ' — بالربط المحفوظ' : ' تلقائي'}`) +
+    `<div class="chips">${REQ.map(chip).join('')}${has('office') ? chip('office') : ''}</div><button type="button" id="mapOpen">ربط الأعمدة يدوي</button>`;
+  $('mapOpen').onclick = openMap;
+  if (miss.length && !s.mapAsked) { s.mapAsked = true; setTimeout(openMap, 300); }
+}
+const colKey = c => c.label ? normL(c.label) : '@' + Math.round(c.c / 5) * 5;
+function openMap() {
+  const L = ST[mode].layout; if (!L) return;
+  const cols = L.cols.slice().sort((a, b) => a.c - b.c);
+  $('mapRows').innerHTML = cols.map((c, i) => `<div class="mrow"><b class="${c.label ? '' : 'nl'}">${c.label ? esc(c.label) : '(من غير عنوان)'}</b><div class="smp">${esc((c.samples || []).join('  •  ') || '—')}</div>
+    <select data-mk="${esc(colKey(c))}" class="${REQ.includes(c.k) ? 'req' : ''}"><option value="">— مش مهم —</option>${FIELDS.map(f => `<option value="${f[0]}"${c.k === f[0] ? ' selected' : ''}>${f[1]}</option>`).join('')}</select></div>`).join('');
+  $('mapDlg').hidden = false;
+}
+$('mapRows').addEventListener('change', e => { const t = e.target; if (t.tagName === 'SELECT') t.classList.toggle('req', REQ.includes(t.value)); });
+$('mapClose').onclick = () => { $('mapDlg').hidden = true; };
+$('mapDlg').addEventListener('click', e => { if (e.target.id === 'mapDlg') $('mapDlg').hidden = true; });
+$('mapSave').onclick = async () => {
+  const L = ST[mode].layout, m = {};
+  const sel = [...document.querySelectorAll('#mapRows select')];
+  const dup = REQ.find(k => sel.filter(x => x.value === k).length > 1);
+  if (dup) { alert(`اخترت "${FLABEL[dup]}" لأكتر من عمود — اختار عمود واحد بس.`); return; }
+  for (const x of sel) m[x.dataset.mk] = x.value;
+  LAYOUTS[L.fp] = m; SS('ws_layouts', LAYOUTS);
+  $('mapDlg').hidden = true; await reAnalyze();
+};
+$('mapReset').onclick = async () => { const L = ST[mode].layout; if (L) { delete LAYOUTS[L.fp]; SS('ws_layouts', LAYOUTS); } $('mapDlg').hidden = true; await reAnalyze(); };
+async function reAnalyze() { const s = ST[mode]; if (!s.bytes) return; $('pStat').textContent = 'بعيد قراءة الجدول…'; try { await analyze(mode); } catch (e) { s.err = 'مش عارف أقرا الـ PDF ده: ' + e.message; } s.mapAsked = true; s.out = null; s.saved = ''; render(); }
 mode = 'MV';   // الأداة دايماً تفتح على MV
 render();
 showExcel();
