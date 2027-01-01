@@ -39,7 +39,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
 </head>
 <body>
 <div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v25</span></h1>
+<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v26</span></h1>
 <p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
 
 <style>
@@ -110,6 +110,7 @@ button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7
   <span><button type="button" class="sw pk" data-k="y" style="background:var(--y)" title="غيّر اللون"></button>إيصال / إحلال (بيتكتب جنبه اليوم والاستشاري والكود)</span>
   <span id="lgP"><button type="button" class="sw pk" data-k="p" style="background:var(--p)" title="غيّر اللون"></button>فحص كيبل Test Cable</span>
   <span><button type="button" class="sw pk" data-k="b" style="background:var(--b)" title="غيّر اللون"></button>صيانة</span>
+  <span><button type="button" class="sw pk" data-k="x" style="background:var(--x)" title="غيّر اللون"></button>مكتوب الأساس وهو مش تابع له</span>
   <span class="lgh">🎨 دوس على اللون عشان تغيّره</span>
 </div>
 <div class="pal" id="pal" hidden></div>
@@ -123,8 +124,11 @@ th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:start;verti
 th{font-size:13px;color:var(--mute);font-weight:600}
 td.n,th.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.d{font-size:12.5px;direction:ltr;text-align:left;max-width:260px}
-tr.y td:first-child{box-shadow:inset -6px 0 var(--y)}tr.p td:first-child{box-shadow:inset -6px 0 var(--p)}tr.b td:first-child{box-shadow:inset -6px 0 var(--b)}
-tr.y{background:color-mix(in srgb,var(--y) 28%,transparent)}tr.p{background:color-mix(in srgb,var(--p) 28%,transparent)}tr.b{background:color-mix(in srgb,var(--b) 28%,transparent)}
+tr.y td:first-child{box-shadow:inset -6px 0 var(--y)}tr.p td:first-child{box-shadow:inset -6px 0 var(--p)}tr.b td:first-child{box-shadow:inset -6px 0 var(--b)}tr.x td:first-child{box-shadow:inset -6px 0 var(--x)}
+tr.y{background:color-mix(in srgb,var(--y) 28%,transparent)}tr.p{background:color-mix(in srgb,var(--p) 28%,transparent)}tr.b{background:color-mix(in srgb,var(--b) 28%,transparent)}tr.x{background:color-mix(in srgb,var(--x) 45%,transparent)}
+.nob{font:inherit;font-size:13px;min-height:36px;margin-top:6px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);cursor:pointer;white-space:nowrap}
+.nob.hint{background:var(--x);border-color:transparent;color:#1a1a1a;font-weight:700}
+.nolab{display:block;font-weight:700;margin-bottom:5px}
 td input[type=text]{font:inherit;font-size:15px;width:100%;min-width:210px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 td input.miss{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
 td input.dt{font:inherit;font-size:14px;min-height:38px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
@@ -790,6 +794,7 @@ async function analyze(m) {
       row.kind = P.kind(row);
       { const x = xCheck(row); row.xWarn = x && x.st === 'conflict' ? x.txt : ''; }
       if (row.kind === 'y') { const n = noteFor(row, m); row.note = n.text; row.miss = n.miss; }
+      loadNo(row, m);
       row.on = true; s.found.push(row); sq.row = row;
     }
   }
@@ -838,6 +843,21 @@ function setDate(r, nd) {
   const dk = mode + (r.notifiOrig || r.notifi); if (same) delete dateFix[dk]; else dateFix[dk] = [nd.getFullYear(), nd.getMonth() + 1, nd.getDate()];
   SS('mvw_datefix', dateFix); ST[mode].out = null; ST[mode].saved = ''; render();
 }
+/* v26: صف مكتوب عليه الأساس وهو مش تابع له — المستخدم بيعلّمه بنفسه قبل التصدير */
+let notAsas = LS('ws_notasas') || {};
+const noKey = (r, m) => m + (r.notifiOrig || r.notifi);
+const kOf = r => r.no ? 'x' : r.kind;
+function loadNo(r, m) { const f = notAsas[noKey(r, m)]; r.no = !!f; r.noBy = f ? f.by || '' : ''; }
+function saveNo(r, m) { if (r.no) notAsas[noKey(r, m)] = {by: r.noBy || ''}; else delete notAsas[noKey(r, m)]; SS('ws_notasas', notAsas); }
+// نص الملاحظة في الـ PDF من غير اليوم
+const noteBody = r => r.no ? 'غير تابع للأساس' + (r.noBy.trim() ? ` - \u2068${r.noBy.trim()}\u2069` : '')
+  : r.kind === 'y' ? (r.note || '').replace(/(A?\d{3,}[A-Z]?(\/A?\d{3,}[A-Z]?)*)/g, '\u2066$1\u2069') : '';
+const noHint = r => !!excel && r.kind === 'y' && r.miss && !r.note;
+function noteCell(r, i) {
+  if (r.no) return `<span class="nolab">غير تابع للأساس</span><input type="text" data-nb="${i}" value="${esc(r.noBy)}" placeholder="اسم المقاول (اختياري)" aria-label="اسم المقاول"><button type="button" class="nob" data-no="${i}">↩ رجّعه للأساس</button>`;
+  return (r.kind === 'y' ? `<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}" placeholder="الاستشاري والكود">${r.miss ? '<span class="tag">مش لاقيه في الإكسيل — اكتبه بإيدك</span>' : ''}` : '<span class="st" style="display:block">تلوين + اليوم</span>')
+    + `<button type="button" class="nob${noHint(r) ? ' hint' : ''}" data-no="${i}">مش تبع الأساس</button>`;
+}
 function numCell(r, i, k) {
   const fixed = k === 'n' ? r.nFix : r.eFix, v = k === 'n' ? r.notifi : r.est, orig = k === 'n' ? r.notifiOrig : r.estOrig, it = k === 'n' ? r.nIt : r.eIt;
   return `<input type="text" inputmode="numeric" class="dt num${fixed ? ' fixed' : ''}" data-${k}f="${i}" value="${esc(v || '')}" aria-label="${k === 'n' ? 'رقم الإشعار' : 'رقم المقايسة'}">` +
@@ -854,18 +874,18 @@ function render() {
   else { ps.textContent = `ارفع ملف ${PROFILES[mode].label} اللي جاي من الشركة.`; ps.className = 'st'; }
   paintLayout(s);
   $('res').hidden = !s.bytes || !!s.err;
-  $('resTitle').textContent = `صفوف الأساس ${mode} — الخرج${s.week ? ' — أسبوع ' + s.week : ''} (${found.length} صف)`;
+  $('resTitle').textContent = `صفوف الأساس ${mode} — الخرج${s.week ? ' — أسبوع ' + s.week : ''} (${found.length} صف${found.some(r => r.no) ? `، منهم ${found.filter(r => r.no).length} مش تبع الأساس` : ''})`;
   const DI = dateReview(mode), dBad = new Map(DI.map(x => [x.r, x]));
   $('dWarn').hidden = !DI.length;
   $('dWarn').innerHTML = DI.length ? `<h3>📅 ${DI.length === 1 ? 'تاريخ محتاج مراجعة' : DI.length + ' تواريخ محتاجة مراجعة'}</h3>` + DI.map(x => {
     const i = found.indexOf(x.r);
     return `<div class="it"><span>إشعار <b>${esc(x.r.notifi)}</b></span><span class="c">${esc(fmtD(x.d))}</span>${x.sug ? `<span>→ المقترح <b>${esc(fmtD(x.sug))}</b></span><button data-dfix="${i}" data-v="${iso(x.sug)}">✔ عدّله</button>` : ''}<button class="ign" data-dign="${i}">مظبوط، تجاهل</button><span class="why">${esc(x.why)}</span></div>`;
   }).join('') : '';
-  $('rows').innerHTML = found.length ? found.map((r, i) => `<tr class="${r.kind}${dBad.has(r) ? ' dbad' : ''}">
+  $('rows').innerHTML = found.length ? found.map((r, i) => `<tr class="${kOf(r)}${dBad.has(r) ? ' dbad' : ''}">
     <td><input type="checkbox" data-i="${i}" ${r.on ? 'checked' : ''} aria-label="تعليم الصف"></td>
     <td class="n"><input type="date" class="dt${r.dFix ? ' fixed' : ''}" data-d="${i}" value="${iso(eff(r))}" aria-label="التاريخ">${r.dFix ? `<span class="was">الأصل ${esc(r.date)}</span>` : ''}${dBad.has(r) ? `<span class="dflag">⚠ ${dBad.get(r).type === 'out' ? 'برا أيام الأسبوع' : 'مش في ترتيبه'}</span>` : ''}</td><td>${esc(r.day)}</td><td class="n">${numCell(r, i, 'n')}</td><td class="n">${numCell(r, i, 'e')}</td>
     <td class="d">${esc(r.desc)}${r.xWarn ? `<span class="tag">⚠ ${esc(r.xWarn)}</span>` : ''}${r.forced ? `<span class="tag">مكتوب في الجدول: ${esc(r.contr)} — هيتعدّل لـ ASAS في الـ PDF</span>` : ''}</td>
-    <td>${r.kind === 'y' ? `<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}" placeholder="الاستشاري والكود">${r.miss ? '<span class="tag">مش لاقيه في الإكسيل — اكتبه بإيدك</span>' : ''}` : '<span class="st">تلوين + اليوم</span>'}</td></tr>`).join('')
+    <td>${noteCell(r, i)}</td></tr>`).join('')
     : '<tr><td colspan="7" class="empty">مفيش صفوف للأساس في الخرج في الملف ده.</td></tr>';
   $('exp').disabled = !found.length;
   const sus = s.sus || [];
@@ -907,13 +927,21 @@ $('dWarn').addEventListener('click', e => {
 $('warn').addEventListener('click', e => {
   const b = e.target.closest('button[data-add]'); if (!b) return;
   const s = ST[mode], r = s.sus.splice(+b.dataset.add, 1)[0];
-  r.kind = PROFILES[mode].kind(r); r.forced = true; r.on = true;
+  r.kind = PROFILES[mode].kind(r); r.forced = true; r.on = true; r.no = false; r.noBy = ''; saveNo(r, mode);
   if (r.kind === 'y') { const n = noteFor(r, mode); r.note = n.text; r.miss = n.miss; }
   s.found.push(r); s.found.sort((a, b2) => a.page - b2.page || b2.top - a.top);
   s.out = null; s.saved = ''; render();
 });
+$('rows').addEventListener('click', e => {
+  const b = e.target.closest('button[data-no]'); if (!b) return;
+  const s = ST[mode], r = s.found[+b.dataset.no];
+  r.no = !r.no; if (r.no) r.on = true; else r.noBy = '';
+  saveNo(r, mode); s.out = null; s.saved = ''; render();
+});
 $('rows').addEventListener('input', e => {
-  const t = e.target; if (!t.dataset.n) return;
+  const t = e.target;
+  if (t.dataset.nb) { const r = ST[mode].found[+t.dataset.nb]; r.noBy = t.value; saveNo(r, mode); return; }
+  if (!t.dataset.n) return;
   const r = ST[mode].found[+t.dataset.n]; r.note = t.value; t.classList.toggle('miss', r.miss && !t.value);
   if (r.miss) { manual[r.est || r.notifi] = t.value; SS('mvw_manual', manual); }
 });
@@ -943,7 +971,7 @@ paintFontPrev();
 $('noteStyle').value = NOTE_STYLE;
 $('noteStyle').addEventListener('change', e => { NOTE_STYLE = e.target.value; SS('ws_note_style', NOTE_STYLE); for (const m of ['MV', 'LV']) { ST[m].out = null; ST[m].saved = ''; } });
 $('noteFont').addEventListener('change', async e => { NOTE_FONT = e.target.value; SS('ws_note_font', NOTE_FONT); await ensureNoteFont(); paintFontPrev(); });
-function notePng(text, st, day, note) {
+function notePng(text, st, day, note, dark) {
   const c = document.createElement('canvas'), x = c.getContext('2d'), fs = fontStack(NOTE_FONT);
   if (st === 'badge') {
     const F1 = 'bold 80px ' + fs; x.font = F1;
@@ -965,7 +993,7 @@ function notePng(text, st, day, note) {
   const font = 'bold 88px ' + fs;
   x.font = font; const w = Math.ceil(x.measureText(text).width) + 16;
   c.width = w; c.height = 120; x.font = font; x.direction = 'rtl'; x.textAlign = st === 'col' ? 'center' : 'right'; x.textBaseline = 'middle';
-  x.fillStyle = st === 'col' ? '#c00000' : '#e00000'; x.fillText(text, st === 'col' ? w / 2 : w - 8, 62);
+  x.fillStyle = st === 'col' ? (dark ? '#1a1a1a' : '#c00000') : '#e00000'; x.fillText(text, st === 'col' ? w / 2 : w - 8, 62);
   return {url: c.toDataURL('image/png'), ratio: w / 120};
 }
 function headPng(text, bg) {
@@ -987,11 +1015,10 @@ async function exportPdf(s) {
   const NH = Math.max(5.5, Math.min(medH * 0.78, fhMed * 1.45));
   for (const r of rows) {
     // جنب كل الصفوف بيتكتب اليوم، والإيصال بياخد الاستشاري والكود كمان
-    const txt = `${r.day} ${r.kind === 'y' ? (r.note || '').replace(/(A?\d{3,}[A-Z]?(\/A?\d{3,}[A-Z]?)*)/g, '\u2066$1\u2069') : ''}`.trim();
+    const noteT = noteBody(r), txt = (r.no ? [r.day, noteT].filter(Boolean).join(' - ') : `${r.day} ${noteT}`).trim();
     if (!txt) continue;
     const st = NOTE_STYLE === 'two' && medH < fhMed * 2.3 ? 'text' : NOTE_STYLE;
-    const noteT = r.kind === 'y' ? (r.note || '').replace(/(A?\d{3,}[A-Z]?(\/A?\d{3,}[A-Z]?)*)/g, '\u2066$1\u2069') : '';
-    r._st = st; r._im = notePng(txt, st, r.day, noteT);
+    r._st = st; r._im = notePng(txt, st, r.day, noteT, r.no);
     r._h = st === 'two' && noteT ? Math.min(medH * 0.86, fhMed * 2.5) : st === 'badge' ? Math.min(medH * 0.8, fhMed * 1.6) : st === 'col' ? Math.min(medH * 0.7, fhMed * 1.25) : NH;
     r._w = r._h * r._im.ratio;
   }
@@ -1025,18 +1052,18 @@ async function exportPdf(s) {
       pg.drawRectangle({x: Math.min(it.x, cx - tw / 2) - 1, y: r.bot + 0.6, width: Math.max(it.w, tw) + 2, height: r.top - r.bot - 1.2, color: rgb(1, 1, 1)});
       pg.drawText(t, {x: cx - tw / 2, y: it.by, size: fs, font: hv, color: rgb(0.8, 0, 0)});
     }
-    if (r.forced && r.cIt) {
+    if (r.forced && !r.no && r.cIt) {
       // المقاول كان مكتوب غلط واتضاف للأساس يدوي → نكتب ASAS مكانه بالأحمر
       const t = 'ASAS', fs = Math.min(r.cIt.fh, 11), tw = hv.widthOfTextAtSize(t, fs), cx = r.cIt.x + r.cIt.w / 2;
       pg.drawRectangle({x: Math.min(r.cIt.x, cx - tw / 2) - 1, y: r.bot + 0.6, width: Math.max(r.cIt.w, tw) + 2, height: r.top - r.bot - 1.2, color: rgb(1, 1, 1)});
       pg.drawText(t, {x: cx - tw / 2, y: r.cIt.by, size: fs, font: hv, color: rgb(0.8, 0, 0)});
     }
-    pg.drawRectangle({x: r.left, y: r.bot, width: r.right - r.left, height: r.top - r.bot, color: rgb(...COL[r.kind]), blendMode: BlendMode.Multiply});
+    pg.drawRectangle({x: r.left, y: r.bot, width: r.right - r.left, height: r.top - r.bot, color: rgb(...COL[kOf(r)]), blendMode: BlendMode.Multiply});
     if (r._im) {
       const png = await doc.embedPng(r._im.url);
       if (r._st === 'col') {
         const cw = r._w, x0 = r.left - cw, iw = Math.min(cw - r._h * 0.6, r._h * r._im.ratio);
-        pg.drawRectangle({x: x0, y: r.bot, width: cw, height: r.top - r.bot, color: rgb(...COL[r.kind]), borderColor: rgb(0.55, 0.6, 0.65), borderWidth: 0.6});
+        pg.drawRectangle({x: x0, y: r.bot, width: cw, height: r.top - r.bot, color: rgb(...COL[kOf(r)]), borderColor: rgb(0.55, 0.6, 0.65), borderWidth: 0.6});
         pg.drawImage(png, {x: x0 + (cw - iw) / 2, y: (r.top + r.bot) / 2 - (iw / r._im.ratio) / 2, width: iw, height: iw / r._im.ratio});
       } else pg.drawImage(png, {x: r.left - 2 - r._w, y: (r.top + r.bot) / 2 - r._h / 2, width: r._w, height: r._h});
       delete r._im;
@@ -1088,13 +1115,18 @@ const KIND = {y: 'إيصال / إحلال', p: 'فحص كيبل', b: 'صيانة
 const KCOL = {y: '#fff7a8', p: '#e6d9f7', b: '#d3ecff'};
 /* v23: ألوان التظليل (درجات فاتحة) — بتتحفظ على الجهاز */
 const PAL = ['#fff7a8', '#ffe2b8', '#ffd6dc', '#f3d9f7', '#e6d9f7', '#d3ecff', '#c9f0ee', '#d9f5c8', '#eef2c2', '#e9edf0'];
-const DEF_COL = {y: '#fff7a8', p: '#e6d9f7', b: '#d3ecff'}, KNAME = {y: 'إيصال / إحلال', p: 'فحص كيبل', b: 'صيانة'};
+// v26: ألوان قوية للصفوف اللي مش تبع الأساس — أي لون قريب من ألوان الصفوف التانية بيختفي من الاختيارات
+const PALX = ['#ffad5c', '#ff8f3f', '#ff9c8a', '#ff8fc7', '#5fe3e0', '#4fe0b0', '#7be88f', '#b6f04a'];
+const DEF_COL = {y: '#fff7a8', p: '#e6d9f7', b: '#d3ecff', x: '#ffad5c'}, KNAME = {y: 'إيصال / إحلال', p: 'فحص كيبل', b: 'صيانة', x: 'مش تبع الأساس'};
+const hueOf = h => { const [r, g, b] = hex3(h), M = Math.max(r, g, b), d = M - Math.min(r, g, b); if (d < 0.05) return null; return ((M === r ? (g - b) / d : M === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360; };
+const nearUsed = c => ['y', 'p', 'b'].some(k => { const a = hueOf(c), b = hueOf(uCol[k]); if (b === null) return false; const d = Math.abs(a - b); return Math.min(d, 360 - d) < 24; });
+const palFor = k => k === 'x' ? PALX.filter(c => c === uCol.x || !nearUsed(c)) : PAL;
 let uCol = Object.assign({}, DEF_COL, LS('ws_colors') || {}), palK = null;
 const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-function applyCols() { for (const k of ['y', 'p', 'b']) { KCOL[k] = uCol[k]; COL[k] = hex3(uCol[k]); document.documentElement.style.setProperty('--' + k, uCol[k]); } }
+function applyCols() { for (const k of ['y', 'p', 'b', 'x']) { KCOL[k] = uCol[k]; COL[k] = hex3(uCol[k]); document.documentElement.style.setProperty('--' + k, uCol[k]); } }
 function paintPal() {
   const p = $('pal'); p.hidden = !palK; if (!palK) return;
-  p.innerHTML = `<b>لون ${KNAME[palK]}:</b>` + PAL.map(c => `<button type="button" data-c="${c}" style="background:${c}" class="${uCol[palK] === c ? 'on' : ''}" title="${c}"></button>`).join('') + `<button type="button" class="rst" data-c="${DEF_COL[palK]}">الافتراضي</button>`;
+  p.innerHTML = `<b>لون ${KNAME[palK]}:</b>` + palFor(palK).map(c => `<button type="button" data-c="${c}" style="background:${c}" class="${uCol[palK] === c ? 'on' : ''}" title="${c}"></button>`).join('') + `<button type="button" class="rst" data-c="${DEF_COL[palK]}">الافتراضي</button>`;
 }
 applyCols();
 document.querySelector('.legend').addEventListener('click', e => { const b = e.target.closest('.pk'); if (!b) return; palK = palK === b.dataset.k ? null : b.dataset.k; paintPal(); });
@@ -1102,7 +1134,7 @@ $('pal').addEventListener('click', e => { const b = e.target.closest('button[dat
 function sumRows() {
   const out = [];
   for (const m of ['MV', 'LV']) for (const r of ST[m].found || []) {
-    if (!r.on) continue;
+    if (!r.on || r.no) continue;
     const text = r.kind === 'y' ? (r.note || '') : noteFor(r, m).text;
     const codes = (text.match(/A?\d{3,}[A-Z]?/g) || []).join('/');
     const cons = text.replace(/A?\d{3,}[A-Z]?/g, '').replace(/\/+\s*$/, '').replace(/\s+/g, ' ').trim();
@@ -1114,7 +1146,7 @@ function sumRows() {
 function updSum() {
   const n = sumRows().length, has = ST.MV.bytes || ST.LV.bytes;
   $('sumBtn').disabled = !n;
-  if (has) $('sumStat').textContent = `${n} تطفية للأساس في الخرج (MV ${(ST.MV.found || []).filter(r => r.on).length} — LV ${(ST.LV.found || []).filter(r => r.on).length})`;
+  if (has) $('sumStat').textContent = `${n} تطفية للأساس في الخرج (MV ${(ST.MV.found || []).filter(r => r.on && !r.no).length} — LV ${(ST.LV.found || []).filter(r => r.on && !r.no).length})`;
 }
 const fmtD = d => d ? `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}` : '';
 const showDate = r => { const d = eff(r); if (!d || !r.dFix) return r.date; const p = n => String(n).padStart(2, '0'); return r.date.includes('.') ? `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}` : `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`; };
@@ -1141,7 +1173,7 @@ async function summaryPdf() {
   const pages = [];
   for (const m of ['MV', 'LV']) {
     const s = ST[m];
-    const rows = (s.found || []).filter(r => r.on).map((r, i) => ({r, i, d: eff(r)})).sort((a, b) => (a.d || 0) - (b.d || 0) || a.i - b.i);
+    const rows = (s.found || []).filter(r => r.on && !r.no).map((r, i) => ({r, i, d: eff(r)})).sort((a, b) => (a.d || 0) - (b.d || 0) || a.i - b.i);
     if (!rows.length) continue;
     for (const o of rows) { const t = o.r.kind === 'y' ? (o.r.note || '') : noteFor(o.r, m).text; const sp = split(t); o.r._cons = sp.cons; o.r._codes = sp.codes; }
     const cols = COLS[m].map(c => [...c]); cols.find(c => c[1] === 0)[1] = PW - 2 * M - cols.reduce((a, c) => a + c[1], 0);
