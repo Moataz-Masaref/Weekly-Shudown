@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" style="scroll-padding:12px 0 110px">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,163 +12,143 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Cairo:wght@700&family=Tajawal:wght@700&family=Almarai:wght@700&family=Noto+Kufi+Arabic:wght@700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: أداة شغل هادية ومباشرة، زي ورقة تخطيط التشغيل
-   IDEA: ورقة الجدول الأسبوعي نفسها بالقلم الفسفوري
-   PICTURE: جدول الصفوف المعلَّمة بألوانها + معاينة الـ PDF
-   COLOUR and TYPE: أبيض، حبر كحلي، أخضر تيل واحد؛ IBM Plex Sans Arabic
-   LAYOUT: عمود واحد: الملفات ← الصفوف ← التصدير والمعاينة */
-:root{color-scheme:light dark;--bg:light-dark(#f6f8f9,#0c1a21);--card:light-dark(#fff,#13252e);--ink:light-dark(#0b2b3a,#e6eef2);--mute:light-dark(#5b707b,#9bb0ba);--line:light-dark(#dbe3e7,#264049);--ac:#0f8b8d;--bad:#c62828;--y:#fff7a8;--p:#e6d9f7;--b:#d3ecff}
+/* أداة شغل هادية: شريط كحلي باسم الأسبوع ← أيام الأسبوع ← اللي محتاج قرار ← صفوف كل يوم | معاينة الـ PDF جنبها | التصدير ثابت تحت */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f7,#0a161c);--card:light-dark(#fff,#11222b);--ink:light-dark(#0b2b3a,#e8f0f3);--mute:light-dark(#566b76,#93a9b4);--line:light-dark(#dfe7ea,#264049);--ac:light-dark(#0f8b8d,#2fb5b3);--onac:light-dark(#fff,#06262b);--bad:light-dark(#b3261e,#ffb4a8);--badbg:light-dark(#fdf1ef,#2b1d1f);--good:light-dark(#0f7b4f,#6fd6a5);--note:light-dark(#c62828,#ff9a8f);--y:#fff7a8;--p:#e6d9f7;--b:#d3ecff;--x:#ffad5c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;overflow-x:clip}
-.wrap{max-width:1100px;margin:auto;padding:clamp(16px,3vw,36px) max(4vw,14px)}
-h1{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:0 0 4px}
-.sub{color:var(--mute);margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
-button,.file{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-button.ghost,.file.ghost{background:transparent;color:var(--ac)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;overflow-x:clip;padding-bottom:92px}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+button,.btn{font:inherit;font-weight:600;font-size:14px;min-height:38px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button:hover:not(:disabled){border-color:var(--ac)}button.pri{background:var(--ac);border-color:var(--ac);color:var(--onac)}button.org{background:var(--x);border-color:var(--x);color:#1a1a1a}
 button:disabled{opacity:.45;cursor:default}
-button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #7fd3d4;outline-offset:2px}
-.file input{position:absolute;opacity:0;width:1px;height:1px}
-.credit{max-width:1100px;margin:28px auto 0;padding:0 max(4vw,14px) 20px;display:flex;align-items:center;gap:8px;direction:ltr;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fd3d4;outline-offset:2px}
+.st{font-size:14px;color:var(--mute)}.st.ok{color:var(--good)}.st.err{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+/* الشريط العلوي */
+.top{background:#0b2b3a;color:#fff;padding:14px max(2.2vw,16px);display:flex;align-items:center;gap:12px 14px;flex-wrap:wrap}
+.top>svg{flex:none}.top h1{font-size:21px;line-height:1.25;margin:0;display:flex;align-items:center;gap:8px}.top p{margin:0;font-size:13px;color:#a9c6d0}
+.top #ver{font-size:12px!important;font-weight:600;color:#8fd0d2;border:1px solid #2c5263;border-radius:99px;padding:0 8px;background:none}
+.chips{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:transparent;border-color:#2c5263;color:#c3d6dd;font-weight:400;font-size:13.5px}.chips button:hover{border-color:#7fd3d4}
+.chips .ok{color:#8fe3cf}.chips .err{color:#ffb4a8}.chips [aria-pressed=true]{background:#12404f;border-color:#7fd3d4;font-weight:700}
+/* الصفحة */
+.wrap{max-width:1560px;margin:auto;padding:18px max(2.2vw,14px)}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+@media(min-width:1100px){.main.two{grid-template-columns:minmax(0,1fr) minmax(0,40%)}}
+/* الملفات */
+.files{max-width:760px;margin:4vh auto 0}.files.has{max-width:none;margin:0 0 14px;border:0;padding:0;background:none}
+.files.has .drop,.files.has .fl:has(.ok,.idle){display:none}
+.drop{position:relative;display:grid;gap:4px;justify-items:center;text-align:center;padding:44px 16px;margin-bottom:10px;border:2px dashed var(--ac);border-radius:12px;cursor:pointer;background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.drop b{font-size:19px;color:var(--ac)}.drop span{color:var(--mute)}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop:focus-within{outline:3px solid #7fd3d4;outline-offset:2px}
+body.over::after{content:"ارمي الملفات هنا";position:fixed;inset:10px;z-index:99;display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;background:#0b2b3ad9;border:3px dashed #7fd3d4;border-radius:16px;pointer-events:none}
+.fl{display:flex;gap:10px;align-items:baseline;padding:5px 2px}.fl i{font-style:normal;font-weight:700;font-size:14px;flex:0 0 62px}.fl .st{overflow-wrap:anywhere}
+.ask,.lay,.sus{border-radius:10px;padding:11px 14px;margin-top:8px;font-size:14px}
+.ask,.sus{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border:1px solid light-dark(#e0a800,#7a6420);background:light-dark(#fff8e0,#2a2513)}
+.lay{background:var(--badbg);color:var(--bad)}.lay button{margin-top:8px}
+/* أيام الأسبوع والفلتر */
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.day{display:block;text-align:start;padding:8px 12px;border-radius:10px;min-height:0}.day[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.day b{font-size:15px}.day small{float:left;color:var(--mute);font-weight:400;font-size:13px}
+.sq{display:flex;gap:3px;margin-top:7px;flex-wrap:wrap;min-height:7px}.sq i{width:9px;height:7px;border-radius:2px}
+.c-y{background:var(--y2)}.c-p{background:var(--p2)}.c-b{background:var(--b2)}.c-x{background:var(--x)}.c-n{background:var(--bad)}
+.flt{display:flex;flex-wrap:wrap;gap:2px 4px;margin:12px 0 10px}
+.flt button{border:0;background:none;font-weight:400;color:var(--mute);padding:4px 9px;border-radius:7px;min-height:36px}.flt button i{width:10px;height:10px;border-radius:3px}.flt b{color:var(--ink)}.flt .w,.flt .w b{color:var(--bad);font-weight:700}
+.flt [aria-pressed=true]{background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ink);font-weight:700}
+/* اللي محتاج قرار */
+.need{background:var(--badbg);border-radius:12px;padding:12px 16px 14px;margin-bottom:8px}.need h2{font-size:16px;color:var(--bad);margin:0 0 6px}
+.calm{color:var(--good);font-weight:600;margin:4px 2px 0}.calm.i{color:var(--mute)}
+.n{border-top:1px solid light-dark(#f0d5d1,#4a3033);padding:11px 0}.n:last-child{padding-bottom:0}
+.n .l{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline}.n .l b{font-size:16px}.n .why{color:var(--bad);font-weight:600}
+.n .ds,.ed .ds{direction:ltr;text-align:right;font-size:13px;color:var(--mute);white-space:normal}.q{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+/* صفوف اليوم */
+.gd{display:flex;gap:10px;align-items:baseline;margin:0;padding:16px 2px 7px;font-size:17px}.gd small{color:var(--mute);font-weight:400;font-size:13.5px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.r{display:grid;grid-template-columns:7px 98px 86px minmax(0,1fr) 150px 42px;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--line)}.r:first-child{border-top:0}
+.r>i{align-self:stretch}.r .e{color:var(--mute)}.r .fx{color:var(--note);font-weight:700}
+.r .ds{direction:ltr;text-align:left;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .nt{font-weight:700;color:var(--note);text-align:right;line-height:1.35}.r .nt.q0{color:var(--mute);font-weight:400}
+.tg{display:inline-block;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-right:7px;direction:rtl}
+.r.k-x{background:color-mix(in srgb,var(--x) 22%,var(--card))}.r.k-x .nt{color:var(--ink)}.r.off>*:not(button){opacity:.45}
+.pen{min-height:42px;width:42px;padding:0;border:0;background:none;color:var(--mute)}.pen:hover{color:var(--ac)}
+.flash{animation:fl 1.4s ease-out}@keyframes fl{0%{background-color:color-mix(in srgb,var(--ac) 30%,transparent)}}
+/* تعديل صف */
+.ed{border-top:1px solid var(--line);border-inline-start:7px solid var(--ac);padding:12px 14px 14px;background:color-mix(in srgb,var(--ac) 6%,var(--card))}.n .ed{border-radius:10px;margin-top:10px;border-top:0}
+.ff{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;margin-top:8px}
+.ff label{font-size:13px;color:var(--mute);display:block}.ff .wd{grid-column:1/-1}
+.ff input:not([type=checkbox]){display:block;font:inherit;font-size:16px;color:var(--ink);width:100%;min-height:42px;margin-top:3px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.ff input.fixed{border-color:var(--note);color:var(--note);font-weight:700}.ff input.miss{border-color:var(--bad)}.was{font-size:12px;text-decoration:line-through}.tag{font-size:12.5px;color:var(--bad);display:block}
+.ck{display:flex!important;gap:8px;align-items:center;font-size:14px!important;color:var(--ink)!important;min-height:42px}.ck input{width:22px;height:22px;accent-color:var(--ac)}
+.empty{color:var(--mute);padding:22px 4px;text-align:center}
+/* المعاينة */
+.pv{position:sticky;top:12px;max-height:calc(100vh - 118px);overflow:auto;padding:12px 14px}.pv h2{font-size:15px;margin:0 0 9px;display:flex;justify-content:space-between;gap:8px;align-items:center}.pv h2 .st{font-weight:400;font-size:13px}
+.pg{display:grid;gap:10px}.pg canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:zoom-in}
+@media(max-width:1099px){#pvCard{display:none}}@media(min-width:1100px){#pvBtn{display:none}}
+.big{position:fixed;inset:0;z-index:60;background:#0a161cf2;display:flex;flex-direction:column}.big header{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:10px 16px;font-weight:700}
+.big .pg{overflow:auto;padding:0 12px 20px;flex:1;align-content:start;justify-items:center}.big canvas{max-width:1500px;cursor:default}
+/* التصدير */
+.act{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:12px max(2.2vw,14px);display:flex;gap:10px;align-items:center;box-shadow:0 -6px 20px #0b2b3a14}
+.act button{min-height:46px;padding:8px 20px;font-size:15px}.act .st{margin-inline-start:auto;text-align:left;overflow-wrap:anywhere}.act .st button{min-height:0;padding:0 6px;border:0;background:none;color:var(--ac);text-decoration:underline;font-size:14px}
+.credit{max-width:1560px;margin:20px auto 0;padding:0 max(2.2vw,14px) 16px;display:flex;align-items:center;gap:8px;direction:ltr}
 .credit .lg{width:21px;height:26px;flex:none;background:url(https://raw.githubusercontent.com/Moataz-Masaref/Precommissioning-Test/main/asas-logo.png) left center/auto 26px no-repeat}
-.credit div{line-height:1.25;font-size:11px;color:var(--mute)}
-.credit b{display:block;font-size:12px;font-weight:600;color:var(--ink);opacity:.85}
+.credit div{line-height:1.25;font-size:11px;color:var(--mute)}.credit b{display:block;font-size:12px;font-weight:600;color:var(--ink)}
+/* النوافذ */
+.mdl{position:fixed;inset:0;background:#0009;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.mdl .box{background:var(--card);color:var(--ink);border-radius:14px;max-width:760px;width:100%;padding:16px 18px;box-shadow:0 20px 50px #0006}
+.mdl h3{margin:0 0 4px;font-size:18px}.mdl p{margin:0 0 12px;color:var(--mute);font-size:13.5px}
+.mdl h4{margin:18px 0 6px;font-size:15px;border-top:1px solid var(--line);padding-top:14px}.mdl h3+h4{border-top:0;padding-top:0;margin-top:8px}
+.mdl .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:14px}.sw.pk{width:32px;height:22px;border-radius:6px;padding:0;min-height:0;margin-inline-end:8px;vertical-align:-6px;border:1px solid #0003}.lgh{color:var(--mute);font-size:12.5px}
+.pal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.pal b{font-size:13px}
+.pal button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid #0003}.pal button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}.pal .rst{width:auto;border-radius:10px;padding:0 12px;border-color:var(--line);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.fpick{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);font-weight:600}
+.fpick select,.mrow select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.fprev{color:#e00000;font-weight:700;font-size:20px;padding:2px 12px;border:1px dashed var(--line);border-radius:10px;background:#fff;line-height:1.6}
+.mrow{display:grid;grid-template-columns:minmax(120px,1fr) 2fr minmax(150px,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.mrow b{font-size:14px;direction:ltr;text-align:right}.mrow b.nl{color:var(--mute);font-weight:400}.mrow .smp{font-size:12.5px;color:var(--mute);direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow select.req{border-color:var(--ac);font-weight:700}
+@media(max-width:720px){
+ .top{padding:12px 14px}.chips{margin:0;width:100%;gap:6px}.chips button{padding:5px 10px;font-size:13px;flex:1 1 auto}.hm{display:none}
+ .wrap{padding:12px}.week{grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:5px}.day{padding:7px 4px;text-align:center}.day b{font-size:12.5px;display:block}.day small{float:none;font-size:12px}.sq{justify-content:center;gap:2px}.sq i{width:6px;height:6px}
+ .r{grid-template-columns:7px minmax(0,auto) minmax(0,1fr) 42px;gap:0 10px;padding-block:0}.r>i{grid-area:1/1/3/2}.r .a{grid-area:1/2;padding-top:9px;font-weight:600}.r .e{display:none}.r .nt{grid-area:1/3;padding-top:9px;max-width:none}.r .ds{grid-area:2/2/3/4;padding-bottom:9px;font-size:12.5px}.r .pen{grid-area:1/4/3/5}
+ .need{padding:12px 13px}.q button{flex:1 1 auto;min-height:44px}.pen{min-height:48px}
+ .act{flex-wrap:wrap;gap:8px;padding:9px 12px}.act button{flex:1 1 auto;padding:8px 10px;font-size:14px}.act .st{order:-1;flex:1 0 100%;text-align:right;font-size:13px}.act .st:empty{display:none}
+ .big .pg{justify-items:start}.big canvas{width:230%;max-width:none}.mrow{grid-template-columns:1fr 1fr}.mrow .smp{grid-column:1/-1;order:3}.mdl{padding:2vh 10px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<header class="top"><svg width="40" height="40" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#12404f"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>
+  <div><h1><span id="wkT">Weekly Shutdown</span> <span id="ver">v30</span></h1><p id="wkS"></p></div>
+  <div class="chips"><button type="button" id="xChip"></button><button type="button" id="tabMV" aria-pressed="true">MV</button><button type="button" id="tabLV" aria-pressed="false">LV</button><button type="button" id="pick">📂 <span class="hm">رفع ملفات</span></button><button type="button" id="setOpen" aria-label="الإعدادات">⚙️ <span class="hm">الإعدادات</span></button></div>
+</header>
 <div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#0b2b3a"/><path d="M53 14 28 52h17l-5 30 27-40H50z" fill="#ffd54a"/><line x1="22" y1="74" x2="74" y2="22" stroke="#0b2b3a" stroke-width="10" stroke-linecap="round"/><line x1="22" y1="74" x2="74" y2="22" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>Weekly Shutdown<span id="ver" style="font-size:14px;font-weight:600;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:2px 10px;line-height:1.4">v27</span></h1>
-<p class="sub">ارفع جدول الأسبوع، الأداة تعلّم صفوف الأساس في الخرج وتكتب جنبها اليوم والاستشاري والكود، وبعدين صدّره PDF.</p>
-
-<style>
-.tabs{display:flex;gap:6px;margin:0 0 16px;border-bottom:2px solid var(--line)}
-.tabs button{background:transparent;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-2px;font-size:18px;padding:8px 22px}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ac)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.steps .card{margin:0;display:flex;flex-direction:column;gap:10px}
-.steps h2{font-size:17px;margin:0}
-.st{font-size:14px;color:var(--mute)}.st.ok{color:var(--ac)}.st.err{color:var(--bad)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:14px 0 0}
-.sw{display:inline-block;width:18px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:6px;border:1px solid #0002}
-.sw.pk{width:30px;height:20px;border-radius:6px;padding:0;min-height:0;cursor:pointer;vertical-align:-5px;box-shadow:0 1px 2px #0002}
-.lgh{color:var(--mute);font-size:12.5px}
-.pal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.pal b{font-size:13px;margin-inline-end:4px}
-.pal button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid #0002;cursor:pointer}
-.pal button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
-.pal .rst{width:auto;border-radius:10px;padding:0 12px;background:transparent;color:var(--mute);border:1px solid var(--line);font-size:13px}
-</style>
-
-<style>
-.lay{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;line-height:1.7}
-.lay.warn{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card))}
-.lay .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.lay .chips span{border-radius:99px;padding:2px 10px;background:color-mix(in srgb,var(--ac) 12%,transparent);font-weight:600}
-.lay .chips span.no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
-.lay .chips span i{font-style:normal;font-weight:400;color:var(--mute);font-size:12px}
-.lay button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer}
-.mdl[hidden]{display:none}
-.pal[hidden]{display:none!important}
-.mdl{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
-.mdl .box{background:var(--card);color:var(--ink);border-radius:16px;max-width:760px;width:100%;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.mdl h3{margin:0 0 4px;font-size:18px}.mdl p{margin:0 0 12px;color:var(--mute);font-size:13.5px}
-.mrow{display:grid;grid-template-columns:minmax(120px,1fr) 2fr minmax(150px,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.mrow b{font-size:14px;direction:ltr;text-align:right}.mrow b.nl{color:var(--mute);font-weight:400}
-.mrow .smp{font-size:12.5px;color:var(--mute);direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mrow select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-.mrow select.req{border-color:var(--ac);font-weight:700}
-.mdl .acts{display:flex;gap:8px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap}
-.mdl .acts button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.mdl .acts .pri{background:var(--ac);color:#fff;border-color:var(--ac)}
-@media(max-width:560px){.mrow{grid-template-columns:1fr 1fr}.mrow .smp{grid-column:1/-1;order:3}}
-</style>
-<div class="mdl" id="mapDlg" hidden><div class="box">
-  <h3>🧩 ربط أعمدة الجدول</h3>
-  <p>اختار كل عمود بيحتوي على إيه. الأعمدة المهمة: رقم الإشعار، رقم المقايسة، التاريخ، المقاول. الأداة هتحفظ الربط ده، ولما ينزل جدول بنفس الشكل هتستخدمه لوحدها.</p>
-  <div id="mapRows"></div>
-  <div class="acts"><button class="pri" id="mapSave">✔ حفظ وإعادة القراءة</button><button id="mapReset">رجّع التعرف التلقائي</button><button id="mapClose">إلغاء</button></div>
-</div></div>
-<div class="tabs" role="tablist">
-  <button role="tab" id="tabMV" data-m="MV" aria-selected="true">MV</button>
-  <button role="tab" id="tabLV" data-m="LV" aria-selected="false">LV</button>
+<div class="card files" id="files">
+  <label class="drop" id="drop"><b>اختار الملفات أو ارميها هنا</b><span>الإكسيل وجداول MV وLV مع بعض — الأداة هتعرف كل ملف إيه</span><input type="file" id="allIn" multiple accept=".pdf,.xlsx,.xlsm,application/pdf"></label>
+  <div class="fl"><i>الإكسيل</i><span class="st" id="xStat"></span></div>
+  <div class="fl"><i>MV</i><span class="st" id="stMV"></span></div>
+  <div class="fl"><i>LV</i><span class="st" id="stLV"></span></div>
+  <div id="ask"></div>
+  <div class="lay" id="lay" hidden></div>
 </div>
-<div class="steps">
-  <div class="card">
-    <h2>١. ملف الإكسيل (المهام)</h2>
-    <div class="st" id="xStat">لسه مفيش ملف.</div>
-    <label class="file ghost">اختار ملف الإكسيل<input type="file" id="xIn" accept=".xlsx,.xlsm"></label>
-  </div>
-  <div class="card">
-    <h2 id="pH">٢. جدول الأسبوع MV</h2>
-    <div class="st" id="pStat">ارفع ملف MV WEEK اللي جاي من الشركة.</div>
-    <div class="lay" id="lay" hidden></div>
-    <label class="file">اختار ملف الـ PDF<input type="file" id="pIn" accept="application/pdf,.pdf"></label>
-  </div>
+<main class="main" id="main">
+  <div id="res" hidden><div class="week" id="week"></div><div class="flt" id="flt"></div><div id="warn"></div><div id="rows"></div></div>
+  <aside class="card pv" id="pvCard" hidden><h2>الـ PDF زي ما هيطلع <span class="st" id="pvS"></span></h2><div class="pg" id="pv"></div></aside>
+</main>
 </div>
+<div class="act" id="act" hidden><button type="button" class="pri" id="exp">صدّر الجدول الملوّن</button><button type="button" id="sumBtn" title="ورقة لـ MV وورقة لـ LV بتطفيات الأساس بس، مقسمة بالأيام">جدول الأسبوع</button><button type="button" id="pvBtn">معاينة</button><span class="st" id="eStat" role="status"></span></div>
+<div class="big" id="big" hidden><header><span id="bigT"></span><button type="button" id="bigX">اقفل</button></header><div class="pg" id="bigP"></div></div>
+<div class="mdl" id="setDlg" hidden role="dialog" aria-label="الإعدادات"><div class="box">
+  <h3>الإعدادات</h3>
+  <h4>ألوان الصفوف</h4>
 <div class="legend">
   <span><button type="button" class="sw pk" data-k="y" style="background:var(--y)" title="غيّر اللون"></button>إيصال / إحلال (بيتكتب جنبه اليوم والاستشاري والكود)</span>
   <span id="lgP"><button type="button" class="sw pk" data-k="p" style="background:var(--p)" title="غيّر اللون"></button>فحص كيبل Test Cable</span>
   <span><button type="button" class="sw pk" data-k="b" style="background:var(--b)" title="غيّر اللون"></button>صيانة</span>
   <span><button type="button" class="sw pk" data-k="x" style="background:var(--x)" title="غيّر اللون"></button>مكتوب الأساس وهو مش تابع له</span>
-  <span class="lgh">🎨 دوس على اللون عشان تغيّره</span>
+  <span class="lgh">دوس على اللون عشان تغيّره</span>
 </div>
 <div class="pal" id="pal" hidden></div>
-
-<style>
-.res{margin-top:18px}
-.res h2{font-size:20px;margin:0 0 10px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
-th{font-size:13px;color:var(--mute);font-weight:600}
-td.n,th.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.d{font-size:12.5px;direction:ltr;text-align:left;max-width:260px}
-tr.y td:first-child{box-shadow:inset -6px 0 var(--y)}tr.p td:first-child{box-shadow:inset -6px 0 var(--p)}tr.b td:first-child{box-shadow:inset -6px 0 var(--b)}tr.x td:first-child{box-shadow:inset -6px 0 var(--x)}
-tr.y{background:color-mix(in srgb,var(--y) 28%,transparent)}tr.p{background:color-mix(in srgb,var(--p) 28%,transparent)}tr.b{background:color-mix(in srgb,var(--b) 28%,transparent)}tr.x{background:color-mix(in srgb,var(--x) 45%,transparent)}
-.nob{font:inherit;font-size:13px;min-height:36px;margin-top:6px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);cursor:pointer;white-space:nowrap}
-.nob.hint{background:var(--x);border-color:transparent;color:#1a1a1a;font-weight:700}
-.nolab{display:block;font-weight:700;margin-bottom:5px}
-td input[type=text]{font:inherit;font-size:15px;width:100%;min-width:210px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-td input.miss{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
-td input.dt{font:inherit;font-size:14px;min-height:38px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-td input.dt.fixed{border-color:#c40000;color:#c40000;font-weight:600}
-td input.dt.num{width:12ch!important;min-width:0;direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
-.was{display:block;font-size:11px;color:var(--mute);text-decoration:line-through}
-td input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
-.tag{font-size:12px;color:var(--bad);display:block;margin-top:3px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.fpick{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);font-weight:600}
-.fpick select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.fprev{color:#e00000;font-weight:700;font-size:20px;padding:2px 12px;border:1px dashed var(--line);border-radius:10px;background:#fff;line-height:1.6}
-.empty{color:var(--mute);padding:18px 4px}
-@media(max-width:600px){table{font-size:13px}}
-</style>
-<style>
-.warn{border:1px solid #e0a800;background:color-mix(in srgb,#ffc400 12%,var(--card));border-radius:12px;padding:12px 14px;margin:0 0 14px}
-.warn h3{margin:0 0 6px;font-size:16px;color:#8a5a00}
-.warn .it{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 0;border-top:1px solid color-mix(in srgb,#e0a800 40%,transparent);font-size:14px}
-.warn .it:first-of-type{border-top:0}
-.warn .it b{direction:ltr;font-variant-numeric:tabular-nums}
-.warn .it .c{color:#c40000;font-weight:600}
-.warn button{min-height:38px;padding:4px 14px;font-size:14px;margin-inline-start:auto}
-.dwarn{border-color:#d93025;background:color-mix(in srgb,#d93025 8%,var(--card))}
-.dwarn h3{color:#b3261e}
-.dwarn .it .why{flex-basis:100%;font-size:13px;color:var(--mute)}
-.dwarn .it .ign{background:transparent;color:var(--mute);border:1px solid var(--line);margin-inline-start:0}
-tr.dbad td{background:color-mix(in srgb,#d93025 9%,transparent)}
-tr.dbad input.dt[type=date]{border-color:#d93025}
-.dflag{display:block;font-size:12px;color:#c40000;font-weight:700;margin-top:3px}
-</style>
-<div class="res card" id="res" hidden>
-  <div class="warn" id="warn" hidden></div>
-  <div class="warn dwarn" id="dWarn" hidden></div>
-  <h2 id="resTitle">صفوف الأساس</h2>
-  <div class="scroll"><table>
-    <thead><tr><th>تعليم</th><th class="n">التاريخ</th><th>اليوم</th><th class="n">NOTIFI</th><th class="n">المقايسة</th><th>الوصف</th><th>الملاحظة اللي هتتكتب</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table></div>
+  <h4>الملاحظة في الـ PDF</h4>
   <div class="bar">
     <label class="fpick">خط الملاحظات
       <select id="noteFont">
@@ -187,28 +167,17 @@ tr.dbad input.dt[type=date]{border-color:#d93025}
         <option value="two">③ سطرين</option>
         <option value="col">④ عمود ملاحظات الأساس</option>
       </select></label>
-    <button id="exp" disabled>تصدير PDF بعد التعديل</button>
-    <span class="st" id="eStat"></span>
   </div>
-</div>
-
-<style>
-.pv{margin-top:14px;display:grid;gap:12px}
-.pv canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
-</style>
-<style>
-.sum{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
-.sum h2{font-size:18px;margin:0}.sum p{margin:2px 0 0;font-size:14px;color:var(--mute)}
-</style>
-<div class="card sum" id="sumCard">
-  <div><h2>جدول تطفيات الأساس للأسبوع</h2><p id="sumStat">ورقة للـ MV وورقة للـ LV بتطفيات الأساس العريض في الخرج بس، مقسمة بالأيام.</p></div>
-  <button id="sumBtn" disabled>تصدير جدول الأسبوع PDF</button>
-</div>
-<div class="card" id="pvCard" hidden>
-  <h2 style="font-size:18px;margin:0">معاينة الملف بعد التعديل</h2>
-  <div class="pv" id="pv"></div>
-</div>
-</div>
+  <h4>أعمدة الجدول</h4>
+  <div class="st" id="layInfo"></div>
+  <div class="acts"><button type="button" id="mapOpen">ربط الأعمدة يدوي</button><button type="button" class="pri" id="setClose">تمام</button></div>
+</div></div>
+<div class="mdl" id="mapDlg" hidden><div class="box">
+  <h3>ربط أعمدة الجدول</h3>
+  <p>اختار كل عمود بيحتوي على إيه. الأعمدة المهمة: رقم الإشعار، رقم المقايسة، التاريخ، المقاول. الأداة هتحفظ الربط ده، ولما ينزل جدول بنفس الشكل هتستخدمه لوحدها.</p>
+  <div id="mapRows"></div>
+  <div class="acts"><button class="pri" id="mapSave">✔ حفظ وإعادة القراءة</button><button id="mapReset">رجّع التعرف التلقائي</button><button id="mapClose">إلغاء</button></div>
+</div></div>
 <footer class="credit"><i class="lg" aria-hidden="true"></i><div><b>Eng. Moataz Medhat</b>Al Asas Al Areedh Co.</div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -291,21 +260,20 @@ function buildIndex(grid) {
 }
 function showExcel() {
   const s = $('xStat');
-  if (!excel) { s.textContent = 'لسه مفيش ملف.'; s.className = 'st'; return; }
+  if (!excel) { s.textContent = 'لسه ما اترفعش'; s.className = 'st idle'; return; }
   s.textContent = `${excel.name} — ${excel.rows.length} صف (اتحفظ ${excel.at})`; s.className = 'st ok';
 }
-$('xIn').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
+async function loadExcel(f) {
+  $('xStat').textContent = 'بقرا الملف…'; $('xStat').className = 'st';
   try {
     const rows = buildIndex(await readXlsx(await f.arrayBuffer()));
     const d = new Date();
     excel = {name: f.name, at: `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`, rows};
     SS('mvw_excel2', excel); showExcel();
-    for (const m of ['MV', 'LV']) if (ST[m].bytes) await analyze(m);
+    for (const m of ['MV', 'LV']) if (ST[m].bytes) { dirty(m); await analyze(m); }
     render();
   } catch (err) { $('xStat').textContent = 'مش عارف أقرا الملف: ' + err.message; $('xStat').className = 'st err'; }
-  e.target.value = '';
-});
+}
 
 /* ---------- PDF analysis ---------- */
 function parseDate(s) {
@@ -373,7 +341,7 @@ const FIELDS = [
   ['office', 'المكتب', /^OFFICE\b|المكتب|^BRANCH/],
   ['notifi', 'رقم الإشعار (الفصل)', /^NOTIF|NOTIFICATION|الاشعار|الإشعار|التطفية/],
   ['desc', 'وصف العمل', /DESCRI|وصف/],
-  ['prim', 'المحطة الرئيسية', /^PRIM|^S\.?\s?S\.?$|المحطة/],
+  ['prim', 'المحطة الرئيسية', /^PRIM|^S\s?[.\/]?\s?S\.?(\s*NO\.?)?$|^SUB-?\s?STATION|المحطة/],
   ['fdr', 'الفيدر', /^FDR|^FEEDER|المغذي|الفيدر/],
   ['date', 'التاريخ', /PLANNED|\bDATE\b|SH-DATE|التاريخ/],
   ['from', 'من', /^FROM\b|^T:?\s?ST|^START/],
@@ -382,7 +350,7 @@ const FIELDS = [
   ['type', 'نوع المشروع', /نوع/],
   ['gen', 'مولد', /GENERATOR/],
   ['contr', 'المقاول', /^CONTR|^CONSTRUCTION$|المقاول/],
-  ['est', 'رقم المقايسة', /^CONSLT|^SCHEME$|ESTIMATE|المقايسة|^W\.?O\.?$/],
+  ['est', 'رقم المقايسة', /^CONSLT|^SCHEME(\s*NO\.?)?$|^ESTIM|ESTIMATE|المقايسة|^W\.?O\.?$/],
   ['oper', 'المشغل', /^OPER|^OPRT|المشغل/],
   ['del', 'نقاط متأثرة', /AFFECTED|DELIVERY/],
   ['suf', 'المدة', /^SUF\b|DURATION/],
@@ -408,7 +376,7 @@ function findHeader(items) {
   let best = null;
   for (const c of items) {
     if (fieldOf(c.s) !== 'notifi' && !/NOTIF/i.test(c.s)) continue;
-    const band = items.filter(i => Math.abs(i.cy - c.cy) < c.fh * 2.4);
+    const band = items.filter(i => Math.abs(i.cy - c.cy) < c.fh * 2.4 && !/OUTAGES?\b|WEEKLY/i.test(i.s));
     const keys = new Set();
     for (const i of band) { const k = fieldOf(i.s); if (k) keys.add(k); else for (const t of splitHead(i)) if (t.k) keys.add(t.k); }
     if (keys.size >= 4 && (!best || keys.size > best.n)) best = {c, band, n: keys.size};
@@ -452,30 +420,62 @@ function headLabels(band, fh) {
 }
 function layoutFP(cols) { return cols.map(c => normL(c.label)).filter(Boolean).sort().join('|'); }
 
+/* v30: الـ PDF ممكن يلزق خانتين جنب بعض في نص واحد → نفصلهم عند خط الجدول، أو حوالين الأرقام المعروفة لو مفيش خطوط */
+const MCTX = document.createElement('canvas').getContext('2d');
+const STRONG = /^(41\d{8}|2\d{8}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}|\d{1,2}:\d{2})$/;
+function wordsOf(it) {
+  const tk = it.s.split(/\s+/); MCTX.font = '20px Arial';
+  const full = MCTX.measureText(it.s.replace(/\s+/g, ' ')).width || 1; let pre = '';
+  return tk.map(t => { const a = MCTX.measureText(pre).width / full; pre += t; const b = MCTX.measureText(pre).width / full; pre += ' '; return {t, x0: it.x + it.w * a, x1: it.x + it.w * b}; });
+}
+const piece = (it, ws) => { const x = ws[0].x0, r = ws[ws.length - 1].x1; return {...it, s: ws.map(w => w.t).join(' '), x, w: r - x, cx: (x + r) / 2}; };
+function splitCells(it, vl, head) {
+  if (!/\s/.test(it.s)) return [it];
+  const ws = wordsOf(it), cuts = new Map();
+  if (vl) {
+    MCTX.font = '20px Arial';
+    // نص عادي خارج برا خانته مش بيتفصل؛ اللي بيتفصل: عناوين، أو نص جنبه رقم معروف، أو نص أعرض من الطبيعي (يعني فيه فراغ كبير جواه)
+    const loose = it.w > MCTX.measureText(it.s).width * it.fh / 20 * 1.2;
+    for (const x of vl) {
+      if (x < it.x + 1 || x > it.x + it.w - 1) continue;
+      let b = -1, bd = it.fh * 3;
+      for (let k = 1; k < ws.length; k++) { const a = ws[k - 1].x1, c = ws[k].x0, d = x < a ? a - x : x > c ? x - c : 0; if (d < bd && (head || loose || STRONG.test(ws[k - 1].t) || STRONG.test(ws[k].t))) { bd = d; b = k; } }
+      if (b > 0 && !cuts.has(b)) cuts.set(b, x);
+    }
+  } else for (let k = 1; k < ws.length; k++) if (STRONG.test(ws[k - 1].t) || STRONG.test(ws[k].t)) cuts.set(k, null);
+  if (!cuts.size) return [it];
+  const ks = [0, ...[...cuts.keys()].sort((a, b) => a - b), ws.length], out = [];
+  for (let k = 0; k < ks.length - 1; k++) {
+    const q = piece(it, ws.slice(ks[k], ks[k + 1])), l = cuts.get(ks[k]), r = cuts.get(ks[k + 1]);
+    if (l != null && q.cx <= l + 1) q.cx = l + 2; if (r != null && q.cx >= r - 1) q.cx = r - 2;
+    out.push(q);
+  }
+  return out;
+}
 async function pageRowsV2(page, P, prev) {
   const tc = await page.getTextContent();
   const items = textItems(tc);
   const wk = items.map(i => i.s.match(P.week)).find(Boolean) || items.map(i => i.s.match(/Outages\s*No\.?\s*(\d+)|رقم\s*(\d+)\s*$/i)).find(Boolean);
   const week = wk ? (wk[1] || wk[2]) : undefined;
   const hd = findHeader(items);
-  let cols, headY, fh, hBox = null;
+  let cols, headY, fh, hBox = null, hband = null;
   if (hd) {
     fh = hd.c.fh;
     const hit = hd.band.filter(i => fieldOf(i.s) || splitHead(i).some(t => t.k));
     const y0 = Math.min(...hit.map(i => i.cy)) - fh * 0.7, y1 = Math.max(...hit.map(i => i.cy)) + fh * 0.7;
     const band = hd.band.filter(i => i.cy >= y0 && i.cy <= y1);
-    cols = headLabels(band, fh); headY = Math.min(...band.map(i => i.cy)) + 1;
+    hband = band; cols = headLabels(band, fh); headY = Math.min(...band.map(i => i.cy)) + 1;
     hBox = {top: Math.max(...band.map(i => i.cy)) + fh * 1.0, bot: headY - 1 - fh * 0.9};
   } else if (prev && prev.cols) {
     // صفحة من غير عناوين: نكمّل بأعمدة الصفحة اللي قبلها
     cols = prev.cols.map(c => ({...c})); fh = prev.fh; headY = Infinity;
   } else return {rows: [], week};
-  const fp = layoutFP(cols);
-  const saved = LAYOUTS[fp];
+  let fp = layoutFP(cols);
+  let saved = LAYOUTS[fp];
   const applySaved = () => { if (saved) for (const c of cols) { const v = saved[c.label ? normL(c.label) : '@' + Math.round(c.c / 5) * 5]; if (v !== undefined) { c.k = v || null; c.saved = true; c.auto = false; } } };
   applySaved();
   const notiRe = /41\d{8}/;
-  const below = items.filter(i => i.cy < headY - 1);
+  let below = items.filter(i => i.cy < headY - 1);
   // ---- صورة الصفحة: خطوط الجدول الأفقية والرأسية ----
   const S = 2, vp = page.getViewport({scale: S});
   const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
@@ -486,7 +486,7 @@ async function pageRowsV2(page, P, prev) {
   const lum = (px, py) => { const o = (py * W + px) * 4; return (img[o] * 3 + img[o + 1] * 6 + img[o + 2]) / 10; };
   const toPx = (x, y) => vp.convertToViewportPoint(x, y).map(Math.round);
   const toPdf = (px, py) => vp.convertToPdfPoint(px, py);
-  const notAll = below.filter(i => notiRe.test(i.s));
+  let notAll = below.filter(i => notiRe.test(i.s));
   if (!notAll.length) return {rows: [], week, layout: {cols, fh, fp}};
   const xs = cols.flatMap(c => [c.l, c.r]).concat(below.filter(i => i.cy >= Math.min(...notAll.map(n => n.cy)) - 20).flatMap(i => [i.x, i.x + i.w]));
   const X0 = Math.min(...xs) - 6, X1 = Math.max(...xs) + 6;
@@ -510,6 +510,15 @@ async function pageRowsV2(page, P, prev) {
     if (px <= px1) { let n = 0, t = 0; for (let py = by0; py <= by1; py += 2) { t++; if (lum(px, py) < 238) n++; } on = n / t > 0.82; }
     if (on && run < 0) run = px;
     if (!on && run >= 0) { if (px - run <= thin) vl.push(toPdf((run + px - 1) / 2, 0)[0]); run = -1; }
+  }
+  // ---- فصل الخانات اللازقة ----
+  {
+    const lns = vl.length >= 4 ? vl : null;
+    if (lns && hband) {
+      const hb2 = hband.flatMap(i => splitCells(i, lns, true));
+      if (hb2.length > hband.length) { cols = headLabels(hb2, fh); fp = layoutFP(cols); saved = LAYOUTS[fp]; applySaved(); }
+    }
+    below = below.flatMap(i => splitCells(i, lns)); notAll = below.filter(i => notiRe.test(i.s));
   }
   // صندوق صف العناوين بالظبط (من لون خلفيته) — لعمود "ملاحظات الأساس"
   if (hBox) {
@@ -604,19 +613,6 @@ async function pageRowsV2(page, P, prev) {
     }
     left = l; right = r;
   }
-  if (false) {
-    const bi = below.filter(i => i.cy > Math.min(...bands.map(b => b.bot)) && i.cy < Math.max(...bands.map(b => b.top)));
-    left = Math.min(...cols.map(c => c.l), ...bi.map(i => i.x)) - 2.5; right = Math.max(...cols.map(c => c.r), ...bi.map(i => i.x + i.w)) + 2.5;
-    // نمد لحد حافة الخط الأفقي لو موجود
-    const ly = lines.find(l => l < bands[0].n.cy);
-    if (ly !== undefined) {
-      const [, lpy] = toPx(0, ly);
-      const ink = px => px >= 0 && px < W && (lum(px, lpy) < 238 || (lpy > 0 && lum(px, lpy - 1) < 238) || (lpy < H - 1 && lum(px, lpy + 1) < 238));
-      let [a] = toPx(left, 0), gap = 0; for (let px = a; px > 0; px--) { if (ink(px)) { a = px; gap = 0; } else if (++gap > 3 * S) break; }
-      let [b] = toPx(right, 0); gap = 0; for (let px = b; px < W; px++) { if (ink(px)) { b = px; gap = 0; } else if (++gap > 3 * S) break; }
-      left = Math.min(left, toPdf(a, lpy)[0]); right = Math.max(right, toPdf(b, lpy)[0]);
-    }
-  }
   const K = k => cols.filter(c => c.k === k);
   const rows = bands.map(({n, top, bot}, idx) => {
     const its = rowTexts[idx];
@@ -626,8 +622,9 @@ async function pageRowsV2(page, P, prev) {
     let est = (get('est').match(/(?<!\d)(?!41)\d{9}(?!\d)/) || [''])[0];
     if (!est && !estC.length) est = (all.replace(n.s, '').match(/(?<!\d)2[0-6]\d{7}(?!\d)/) || [''])[0];
     if (!est) est = ((get('desc') || '').match(/2[56]\d{7}/g) || ['']).pop();
-    const dTxt = get('date') || all, dm = dTxt.match(DATE_RE);
-    const dIt = its.find(i => DATE_RE.test(i.s) && (!K('date').length || K('date').includes(colOfX(i))));
+    const dTxt = get('date') || all, dm = dTxt.match(DATE_RE) || (K('date').length ? get('date').replace(/\s+/g, '').match(DATE_RE) : null);
+    let dIt = its.find(i => DATE_RE.test(i.s) && (!K('date').length || K('date').includes(colOfX(i))));
+    if (!dIt && dm) { const q = its.filter(i => K('date').includes(colOfX(i))); if (q.length) { const x = Math.min(...q.map(i => i.x)); dIt = {x, w: Math.max(...q.map(i => i.x + i.w)) - x, by: q.reduce((a, i) => a + i.by, 0) / q.length, fh: q[0].fh}; } }
     let eIt0 = est && its.find(i => i.s.includes(est) && i !== n);
     if (!eIt0 && estC.length) {
       // المقايسة ناقصة أو مكتوبة غلط (زي 8 أرقام) → نكتب التعديل في خانة المقايسة نفسها
@@ -648,10 +645,6 @@ async function pageRowsV2(page, P, prev) {
   return {rows, week, layout: {cols, fh, fp, vlines: vl.length, hlines: lines.length}};
 }
 async function pageRows(page, P, prev) {
-  if (P === PROFILES.LV) {
-    // LV: زي ما هو بالطريقة القديمة (لحد ما ينزل شكل LV جديد)
-    const o = await pageRowsOld(page, P); return {...o, layout: null};
-  }
   try { const r = await pageRowsV2(page, P, prev); if (r.rows.length) return r; } catch (e) { console.warn('v24 engine', e); }
   const o = await pageRowsOld(page, P); return {...o, layout: prev};
 }
@@ -766,16 +759,49 @@ async function pageRowsOld(page, P) {
   return {rows, week: wk?.[1]};
 }
 
-const ST = {MV: {}, LV: {}};
+const ST = {MV: {rev: 0}, LV: {rev: 0}};
 let mode = 'MV';
+// v28: تأكيد إن مفيش صف فات — بنعدّ أرقام الإشعارات في الصفحة ونقارنها بالصفوف اللي اتقرت
+async function lostRows(page, p, rows) {
+  const got = new Set(rows.map(r => r.notifi)), seen = new Set(), out = [];
+  for (const i of textItems(await page.getTextContent())) for (const n of i.s.match(/(?<!\d)41\d{8}(?!\d)/g) || []) {
+    if (got.has(n) || seen.has(n)) continue;
+    // رقم تاني على نفس سطر صف مقري (زي إشعار مكتوب في خانة المقايسة) مش صف لوحده
+    if (rows.some(r => r.nIt && Math.abs(r.nIt.by - i.by) < (r.top - r.bot) * 0.35)) continue;
+    seen.add(n); out.push({p, n});
+  }
+  return out;
+}
+async function readAll(pages, read) {
+  const out = []; let first = null, last = null;
+  for (const [k, pg] of pages.entries()) {
+    let r; try { r = await read(pg, first || last); } catch (e) { console.warn('read', e); r = {rows: []}; }
+    if (r.layout && r.layout.cols) { last = r.layout; if (r.rows.length && !first) first = r.layout; }
+    out.push({...r, lost: await lostRows(pg, k + 1, r.rows)});
+  }
+  const rows = out.flatMap(r => r.rows), n = rows.length, lost = out.flatMap(r => r.lost), part = f => n ? rows.filter(f).length / n : 0;
+  const dated = part(r => parseDate(r.date)), contr = part(r => /[A-Z\u0600-\u06ff]{2}/i.test(r.contr)), est = part(r => r.est);
+  return {out, layout: first, lost, n, good: n > 0 && !lost.length && dated > 0.8 && contr > 0.5, score: n - lost.length + n * (dated + contr + est)};
+}
+/* v30: LV بيتقري بطريقته المعروفة. لو ما اتقراش كامل (شكل جديد) بنقراه بالمحرك العام بتاع MV وناخد الأحسن */
+async function readDoc(pages, m) {
+  const P = PROFILES[m];
+  if (m === 'MV') return readAll(pages, (pg, prev) => pageRows(pg, P, prev));
+  const a = await readAll(pages, async pg => ({...await pageRowsOld(pg, P), layout: null}));
+  if (a.good) return a;
+  const b = await readAll(pages, (pg, prev) => pageRowsV2(pg, P, prev));
+  for (const r of b.out) for (const row of r.rows) row.sss = row.prim;   // خانة S.S في جدول الأسبوع
+  return b.n && b.score > a.score || !a.n && b.layout ? b : a;
+}
 async function analyze(m) {
   const s = ST[m], P = PROFILES[m];
   const doc = await pdfjs.getDocument({data: s.bytes.slice()}).promise;
-  s.found = []; s.sus = []; s.week = ''; s.out = null; s.seq = []; s.layout = null; s.lastLay = null;
-  for (let p = 1; p <= doc.numPages; p++) {
-    const r = await pageRows(await doc.getPage(p), P, s.layout || s.lastLay);
-    if (r.layout && r.layout.cols) s.lastLay = r.layout;
-    if (r.layout && r.layout.cols && r.rows.length && !s.layout) s.layout = r.layout;
+  s.rev++; s.found = []; s.sus = []; s.week = ''; s.out = null; s.seq = []; s.layout = null; s.cnt = 0; s.lost = [];
+  const pages = []; for (let p = 1; p <= doc.numPages; p++) pages.push(await doc.getPage(p));
+  const R = await readDoc(pages, m);
+  s.layout = R.layout; s.cnt = R.n; s.lost = R.lost;
+  for (const [k, r] of R.out.entries()) {
+    const p = k + 1;
     if (r.week && !s.week) s.week = r.week;
     for (const row of r.rows) {
       // v22: كل صفوف الجدول (أي مكتب) بترتيبها، عشان نراجع ترتيب التواريخ
@@ -786,23 +812,22 @@ async function analyze(m) {
       { const fx = dateFix[m + row.notifi]; row.dFix = fx ? new Date(fx[0], fx[1] - 1, fx[2]) : null; const d = eff(row); row.day = d ? DAYS[d.getDay()] : ''; }
       row.notifiOrig = row.notifi; row.estOrig = row.est;
       { const nf = numFix[m + row.notifiOrig]; if (nf?.n) { row.notifi = nf.n; row.nFix = true; } if (nf?.e) { row.est = nf.e; row.eFix = true; } }
-      if (!/ASAS/i.test(row.contr)) {
+      const rst = rsOf(row, m);
+      if (!/ASAS/i.test(row.contr) && !rst.forced) {
         // مقاول تاني مكتوب، بس المقايسة أو الإشعار موجودين في سجل الأساس → تنبيه
         const x = xCheck(row);
         if (x) { row.susCodes = x.codes; row.susBy = x.txt; row.xSt = x.st; s.sus.push(row); }
         continue;
       }
       row.kind = P.kind(row);
+      if (!/ASAS/i.test(row.contr)) row.forced = true;
       { const x = xCheck(row); row.xWarn = x && x.st === 'conflict' ? x.txt : ''; }
-      if (row.kind === 'y') { const n = noteFor(row, m); row.note = n.text; row.miss = n.miss; }
+      setNote(row, m);
       loadNo(row, m);
-      row.on = true; s.found.push(row); sq.row = row;
+      row.on = !rst.off; s.found.push(row); sq.row = row;
     }
   }
-  s.seq.sort((a, b) => a.page - b.page || b.top - a.top);
-}
-function refreshNotes() {
-  for (const m of ['MV', 'LV']) for (const r of ST[m].found || []) if (r.kind === 'y') { const n = noteFor(r, m); if (!n.miss || r.miss) { r.note = n.text; r.miss = n.miss; } }
+  s.seq.sort((a, b) => a.page - b.page || b.top - a.top); s.rev++;
 }
 
 /* ===== v22: مراجعة ترتيب التواريخ ===== */
@@ -842,12 +867,35 @@ function setDate(r, nd) {
   const t = iso(nd), same = r.dOrig && iso(r.dOrig) === t;
   r.dFix = same ? null : nd; r.day = DAYS[nd.getDay()];
   const dk = mode + (r.notifiOrig || r.notifi); if (same) delete dateFix[dk]; else dateFix[dk] = [nd.getFullYear(), nd.getMonth() + 1, nd.getDate()];
-  SS('mvw_datefix', dateFix); ST[mode].out = null; ST[mode].saved = ''; render();
+  SS('mvw_datefix', dateFix); dirty(); soon({r});
 }
 /* v26: صف مكتوب عليه الأساس وهو مش تابع له — المستخدم بيعلّمه بنفسه قبل التصدير */
 let notAsas = LS('ws_notasas') || {};
 const noKey = (r, m) => m + (r.notifiOrig || r.notifi);
 const kOf = r => r.no ? 'x' : r.kind;
+/* v28: كل تعديلاتك على الصف بتتحفظ: note ملاحظة بإيدك، off متشال من التعليم، forced متضاف للأساس، ok راجعته وتمام */
+let rowSt = LS('ws_rows') || {};
+const rsOf = (r, m) => rowSt[noKey(r, m)] || {};
+function setRs(r, m, patch) {
+  const k = noKey(r, m), o = {...rowSt[k], ...patch};
+  for (const x of Object.keys(o)) if (o[x] === undefined || o[x] === false) delete o[x];
+  if (Object.keys(o).length) rowSt[k] = o; else delete rowSt[k];
+  SS('ws_rows', rowSt);
+}
+function setNote(r, m) { if (r.kind !== 'y') return; const n = noteFor(r, m), st = rsOf(r, m); r.note = st.note ?? n.text; r.miss = n.miss; }
+// أي تعديل بعد التصدير: الملف اللي اتصدّر بقى قديم
+function dirty(m = mode) {
+  const s = ST[m]; if (s.saved) s.stale = true;
+  s.saved = ''; s.rev++;
+  if (m === mode) { paintStat(); schedPv(); }
+}
+// الصف محتاج مراجعة؟ بيرجّع السبب
+function needWhy(r) {
+  if (r.no || rsOf(r, mode).ok) return '';
+  const w = noReason(r);
+  return (w && w.t) || (r.xWarn && !r.eFix && !r.nFix ? r.xWarn : '') || (eff(r) ? '' : 'التاريخ مش مقري');
+}
+const touched = r => r.no || r.eFix || r.nFix || r.dFix || r.forced || !r.on || !!rowSt[noKey(r, mode)];
 function loadNo(r, m) { const f = notAsas[noKey(r, m)]; r.no = !!f; r.noBy = f ? f.by || '' : ''; }
 function saveNo(r, m) { if (r.no) notAsas[noKey(r, m)] = {by: r.noBy || ''}; else delete notAsas[noKey(r, m)]; SS('ws_notasas', notAsas); }
 // نص الملاحظة في الـ PDF من غير اليوم
@@ -864,57 +912,153 @@ function noReason(r) {
   }
   return r.eFix ? {t: '', q: true} : null;   // عدّلت رقم المقايسة بإيدك
 }
-function noteCell(r, i) {
-  if (r.no) return `<span class="nolab">غير تابع للأساس</span><input type="text" data-nb="${i}" value="${esc(r.noBy)}" placeholder="اسم المقاول (اختياري)" aria-label="اسم المقاول"><button type="button" class="nob" data-no="${i}">↩ رجّعه للأساس</button>`;
+/* ===== v30: الشاشة ===== */
+const PEN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const nRows = n => n === 1 ? 'صف' : n === 2 ? 'صفين' : n + (n < 11 ? ' صفوف' : ' صف');
+const needTxt = n => nRows(n) + (n === 1 ? ' محتاج' : n === 2 ? ' محتاجين' : n < 11 ? ' محتاجة' : ' محتاج') + ' قرارك';
+function rangeTxt(ds) {
+  if (!ds.length) return '';
+  const a = new Date(Math.min(...ds)), b = new Date(Math.max(...ds)), t = d => `${d.getDate()} ${MON[d.getMonth()]}`;
+  return +a === +b ? `${t(a)} ${a.getFullYear()}` : `${a.getMonth() === b.getMonth() ? a.getDate() : t(a)} – ${t(b)} ${b.getFullYear()}`;
+}
+function rowView(r, i) {
+  const k = kOf(r), st = rsOf(r, mode), fx = (on, o) => on ? ` fx" title="الأصل ${esc(o || '—')}` : '';
+  const nt = r.no ? esc('غير تابع للأساس' + (r.noBy.trim() ? ' - ' + r.noBy.trim() : '')) : r.kind === 'y' ? esc(r.note || '—') : KNAME[r.kind];
+  const tg = (r.forced ? `<span class="tg">مكتوب ${esc(r.contr || '—')}</span>` : '') + (!r.on ? '<span class="tg">مش هيتعلّم</span>' : '') + (r.dFix ? '<span class="tg">تاريخ معدّل</span>' : '') + (st.ok && !r.no ? '<span class="tg">راجعته</span>' : '');
+  return `<div class="r k-${k}${r.on ? '' : ' off'}" data-row="${i}"><i class="c-${k}"></i><span class="num a${fx(r.nFix, r.notifiOrig)}">${esc(r.notifi)}</span><span class="num e${fx(r.eFix, r.estOrig)}">${esc(r.est || '—')}</span><span class="ds" title="${esc(r.desc)}">${tg}${esc(r.desc)}</span><span class="nt${!r.no && (r.kind !== 'y' || !r.note) ? ' q0' : ''}">${nt}</span><button type="button" class="pen" data-edit="${i}" aria-label="عدّل إشعار ${esc(r.notifi)}">${PEN}</button></div>`;
+}
+function numField(r, i, k) {
+  const n = k === 'n', fixed = n ? r.nFix : r.eFix, it = n ? r.nIt : r.eIt;
+  return `<label>${n ? 'رقم الإشعار' : 'رقم المقايسة'}<input type="text" inputmode="numeric" class="num${fixed ? ' fixed' : ''}" data-${k}f="${i}" value="${esc((n ? r.notifi : r.est) || '')}">${fixed ? `<span class="was">الأصل <bdi>${esc((n ? r.notifiOrig : r.estOrig) || '—')}</bdi></span>${it ? '' : '<span class="tag">مش هيتعدّل في الـ PDF (الرقم مش في خانته)</span>'}` : ''}</label>`;
+}
+function rowEdit(r, i, inNeed) {
   const w = noReason(r);
-  return (r.kind === 'y' ? `<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}" placeholder="الاستشاري والكود">` : '<span class="st" style="display:block">تلوين + اليوم</span>')
-    + (w && w.t ? `<span class="tag">⚠ ${esc(w.t)}</span>` : r.kind === 'y' && r.miss ? '<span class="tag">مش لاقيه في الإكسيل — اكتبه بإيدك</span>' : '')
-    + (w ? `<button type="button" class="nob${w.q ? '' : ' hint'}" data-no="${i}">مش تبع الأساس</button>` : '');
+  const note = r.no ? `<label class="wd">اسم المقاول (اختياري)<input type="text" data-nb="${i}" value="${esc(r.noBy)}"></label>`
+    : r.kind === 'y' ? `<label class="wd">الاستشاري والكود<input type="text" data-n="${i}" value="${esc(r.note)}" class="${r.miss && !r.note ? 'miss' : ''}"></label>` : '';
+  return `<div class="ed" ${inNeed ? '' : `data-row="${i}"`}>${inNeed ? '' : `<div class="ds">${esc(r.desc)}</div>`}<div class="st">${[r.ss, r.oper, r.from && r.to ? `<span class="num">${esc(r.from)} – ${esc(r.to)}</span>` : ''].map((x, k) => k < 2 && x ? `<bdi dir="ltr">${esc(x)}</bdi>` : x).filter(Boolean).join(' · ')}${r.forced ? ` · مكتوب في الجدول: ${esc(r.contr)}، وهيتعدّل لـ ASAS` : ''}</div>
+    <div class="ff"><label>التاريخ<input type="date" class="${r.dFix ? 'fixed' : ''}" data-d="${i}" value="${iso(eff(r))}">${r.dFix ? `<span class="was">الأصل <bdi dir="ltr">${esc(r.date)}</bdi></span>` : ''}</label>${numField(r, i, 'n')}${numField(r, i, 'e')}${note}
+    <label class="ck wd"><input type="checkbox" data-i="${i}" ${r.on ? 'checked' : ''}>يتعلّم في الـ PDF</label></div>
+    <div class="q"><button type="button" class="pri" data-done="${i}">خلصت</button>${r.no ? `<button type="button" data-no="${i}">↩ رجّعه للأساس</button>` : w && !inNeed ? `<button type="button" class="${w.q || rsOf(r, mode).ok ? '' : 'org'}" data-no="${i}">مش تبع الأساس</button>` : ''}${r.forced ? `<button type="button" data-un="${i}">↩ شيله من صفوف الأساس</button>` : ''}</div></div>`;
 }
-function numCell(r, i, k) {
-  const fixed = k === 'n' ? r.nFix : r.eFix, v = k === 'n' ? r.notifi : r.est, orig = k === 'n' ? r.notifiOrig : r.estOrig, it = k === 'n' ? r.nIt : r.eIt;
-  return `<input type="text" inputmode="numeric" class="dt num${fixed ? ' fixed' : ''}" data-${k}f="${i}" value="${esc(v || '')}" aria-label="${k === 'n' ? 'رقم الإشعار' : 'رقم المقايسة'}">` +
-    (fixed ? `<span class="was">الأصل ${esc(orig || '—')}</span>` + (it ? '' : '<span class="tag">مش هيتعدّل في الـ PDF (الرقم مش في خانته)</span>') : '');
+function needCard(r, i, bad, open) {
+  const why = needWhy(r), w = noReason(r), noDate = !eff(r), q = [];
+  if (bad && bad.sug) q.push(`<button type="button" class="pri" data-dfix="${i}" data-v="${iso(bad.sug)}">عدّل التاريخ لـ ${DAYS[bad.sug.getDay()]} ${bad.sug.getDate()}/${bad.sug.getMonth() + 1}</button>`);
+  if (bad) q.push(`<button type="button" data-dign="${i}">التاريخ مظبوط</button>`);
+  if (why && noDate && !(w && w.t)) q.push(`<button type="button" class="pri" data-edit="${i}" data-f="d">اكتب التاريخ</button>`);
+  else if (why) q.push(`<button type="button" class="pri" data-edit="${i}" data-f="ef">${r.est ? 'صحّح' : 'اكتب'} المقايسة</button>`);
+  if (why && w && w.t) q.push(`<button type="button" class="org" data-no="${i}">مش تبع الأساس</button>`);
+  if (why) q.push(`<button type="button" data-ok="${i}">تمام، هو تبعنا</button>`);
+  return `<div class="n" data-row="${i}"><div class="l"><b class="num">${esc(r.notifi)}</b><span>${esc(r.day || 'من غير تاريخ')}${eff(r) ? ` <span class="num">${eff(r).getDate()}/${eff(r).getMonth() + 1}</span>` : ''}</span>${r.est ? `<span class="num">${esc(r.est)}</span>` : ''}${why ? `<span class="why">${esc(why)}</span>` : ''}</div>
+    ${bad ? `<div class="why">${esc(bad.why)}</div>` : ''}<div class="ds">${esc(r.desc)}</div>${open ? rowEdit(r, i, true) : ''}<div class="q">${(open ? q.filter(x => !x.includes('data-edit')) : q).join('')}${open ? '' : `<button type="button" data-edit="${i}">${PEN} تعديل</button>`}</div></div>`;
 }
-function render() {
-  const s = ST[mode], found = s.found || [];
-  $('pH').textContent = `٢. جدول الأسبوع ${mode}`;
+function render(o) {
+  const s = ST[mode], found = s.found || [], on = !!s.bytes && !s.err;
   $('lgP').hidden = mode === 'LV';
-  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.m === mode);
-  const ps = $('pStat');
-  if (s.err) { ps.textContent = s.err; ps.className = 'st err'; }
-  else if (s.bytes) { ps.textContent = `${s.name} — اتقرا`; ps.className = 'st ok'; }
-  else { ps.textContent = `ارفع ملف ${PROFILES[mode].label} اللي جاي من الشركة.`; ps.className = 'st'; }
-  paintLayout(s);
-  $('res').hidden = !s.bytes || !!s.err;
-  $('resTitle').textContent = `صفوف الأساس ${mode} — الخرج${s.week ? ' — أسبوع ' + s.week : ''} (${found.length} صف${found.some(r => r.no) ? `، منهم ${found.filter(r => r.no).length} مش تبع الأساس` : ''})`;
-  const DI = dateReview(mode), dBad = new Map(DI.map(x => [x.r, x]));
-  $('dWarn').hidden = !DI.length;
-  $('dWarn').innerHTML = DI.length ? `<h3>📅 ${DI.length === 1 ? 'تاريخ محتاج مراجعة' : DI.length + ' تواريخ محتاجة مراجعة'}</h3>` + DI.map(x => {
-    const i = found.indexOf(x.r);
-    return `<div class="it"><span>إشعار <b>${esc(x.r.notifi)}</b></span><span class="c">${esc(fmtD(x.d))}</span>${x.sug ? `<span>→ المقترح <b>${esc(fmtD(x.sug))}</b></span><button data-dfix="${i}" data-v="${iso(x.sug)}">✔ عدّله</button>` : ''}<button class="ign" data-dign="${i}">مظبوط، تجاهل</button><span class="why">${esc(x.why)}</span></div>`;
-  }).join('') : '';
-  $('rows').innerHTML = found.length ? found.map((r, i) => `<tr class="${kOf(r)}${dBad.has(r) ? ' dbad' : ''}">
-    <td><input type="checkbox" data-i="${i}" ${r.on ? 'checked' : ''} aria-label="تعليم الصف"></td>
-    <td class="n"><input type="date" class="dt${r.dFix ? ' fixed' : ''}" data-d="${i}" value="${iso(eff(r))}" aria-label="التاريخ">${r.dFix ? `<span class="was">الأصل ${esc(r.date)}</span>` : ''}${dBad.has(r) ? `<span class="dflag">⚠ ${dBad.get(r).type === 'out' ? 'برا أيام الأسبوع' : 'مش في ترتيبه'}</span>` : ''}</td><td>${esc(r.day)}</td><td class="n">${numCell(r, i, 'n')}</td><td class="n">${numCell(r, i, 'e')}</td>
-    <td class="d">${esc(r.desc)}${r.xWarn && !noReason(r) ? `<span class="tag">⚠ ${esc(r.xWarn)}</span>` : ''}${r.forced ? `<span class="tag">مكتوب في الجدول: ${esc(r.contr)} — هيتعدّل لـ ASAS في الـ PDF</span>` : ''}</td>
-    <td>${noteCell(r, i)}</td></tr>`).join('')
-    : '<tr><td colspan="7" class="empty">مفيش صفوف للأساس في الخرج في الملف ده.</td></tr>';
-  $('exp').disabled = !found.length;
+  paintFiles(); paintLayout(s);
+  for (const id of ['res', 'pvCard', 'act']) $(id).hidden = !on;
+  $('main').classList.toggle('two', on);
+  const dBad = new Map(dateReview(mode).map(x => [x.r, x])), isNeed = r => !!needWhy(r) || dBad.has(r);
+  // العنوان
+  const ds = found.filter(r => eff(r) && !dBad.has(r)).map(r => +eff(r));
+  $('wkT').textContent = on ? `${s.week ? `أسبوع ${s.week} · ` : ''}${mode}` : 'Weekly Shutdown';
+  $('wkS').textContent = on ? [rangeTxt(ds), 'الخرج', s.name].filter(Boolean).join(' · ') : 'ارفع جدول الأسبوع، راجع اللي الأداة شاكّة فيه، وصدّر.';
+  // مقاول تاني مكتوب والمقايسة في سجل الأساس
   const sus = s.sus || [];
-  $('warn').hidden = !sus.length;
-  if (!sus.length && !excel && s.bytes) { $('warn').hidden = false; $('warn').innerHTML = '<h3>ℹ ارفع ملف الإكسيل</h3><div class="it">عشان الأداة تراجع كل مقايسات الخرج المكتوبة باسم مقاول تاني، وتطابق المقايسة ورقم الفصل مع سجل الأساس.</div>'; }
-  else $('warn').innerHTML = sus.length ? `<h3>⚠ ${sus.length === 1 ? 'صف في الخرج مكتوب فيه مقاول تاني، بس موجود في سجل الأساس' : `${sus.length} ${sus.length < 11 ? 'صفوف' : 'صف'} في الخرج مكتوب فيها مقاول تاني، بس موجودة في سجل الأساس`}</h3>` + sus.map((r, i) => `<div class="it">
-      <span>${esc(r.date)}</span><span>NOTIFI <b>${esc(r.notifi)}</b></span><span>المقايسة <b>${esc(r.est || '—')}</b></span>
-      <span>المقاول المكتوب: <span class="c">${esc(r.contr || '—')}</span></span><span class="${r.xSt === 'conflict' ? 'c' : ''}">${esc(r.susBy)} — الكود <b>${esc(r.susCodes)}</b></span>
-      <button class="ghost" data-add="${i}">ضمّه لصفوف الأساس</button></div>`).join('') : '';
-  updSum();
-  $('eStat').textContent = s.saved || ''; $('eStat').className = 'st ok';
-  if (s.out) preview(s.out); else { $('pvCard').hidden = true; $('pv').innerHTML = ''; }
+  $('warn').innerHTML = (sus.length ? `<b>${nRows(sus.length)} باسم مقاول تاني، رغم إن المقايسة أو الإشعار في سجل الأساس:</b>` : '') + sus.map((r, i) => `<div class="sus"><b class="num">${esc(r.notifi)}</b><span class="num">${esc(r.est || '—')}</span><span>مكتوب: ${esc(r.contr || '—')}</span><span>${esc(r.susBy)} — الكود <b class="num">${esc(r.susCodes)}</b></span><button type="button" data-add="${i}">ضمّه لصفوف الأساس</button></div>`).join('');
+  // الفلاتر
+  const dk = r => iso(eff(r)) || '-', F = {y: r => kOf(r) === 'y', p: r => kOf(r) === 'p', b: r => kOf(r) === 'b', x: r => r.no, ed: r => touched(r) && !isNeed(r), need: isNeed};
+  if (s.fk && !found.some(F[s.fk])) s.fk = null;
+  if (s.fd && !found.some(r => dk(r) === s.fd)) s.fd = null;
+  const days = [...new Set(found.map(dk))].sort();
+  $('week').innerHTML = days.map(d => { const q = found.filter(r => dk(r) === d), e = eff(q[0]); return `<button type="button" class="day" data-day="${d}" aria-pressed="${s.fd === d}"><b>${e ? DAYS[e.getDay()] : 'من غير تاريخ'}</b>${e ? `<small class="num">${e.getDate()}/${e.getMonth() + 1}</small>` : ''}<span class="sq" aria-label="${nRows(q.length)}">${q.map(r => `<i class="c-${isNeed(r) ? 'n' : kOf(r)}"></i>`).join('')}</span></button>`; }).join('');
+  $('flt').innerHTML = `<button type="button" data-k="" aria-pressed="${!s.fk}">الكل <b>${found.length}</b></button>` + [['need', 'محتاج قرارك', 'w'], ['y', 'إيصال / إحلال'], ['p', 'فحص كيبل'], ['b', 'صيانة'], ['x', 'مش تبع الأساس'], ['ed', 'عدّلتها']].map(([k, t, c]) => { const n = found.filter(F[k]).length; return n ? `<button type="button" class="${c || ''}" data-k="${k}" aria-pressed="${s.fk === k}">${k.length < 2 ? `<i class="c-${k}"></i>` : ''}${t} <b>${n}</b></button>` : ''; }).join('');
+  const show = found.map((r, i) => [r, i]).filter(([r]) => (!s.fk || F[s.fk](r)) && (!s.fd || dk(r) === s.fd));
+  s.need = found.filter(isNeed).length;
+  const open = r => s.ed === noKey(r, mode), N = show.filter(([r]) => isNeed(r)), rest = show.filter(([r]) => !isNeed(r));
+  // نرجّع المؤشر لنفس الخانة بعد إعادة الرسم
+  const ae = document.activeElement, fk = ae && $('rows').contains(ae) && ['nf', 'ef', 'd', 'n', 'nb'].find(k => ae.dataset[k] !== undefined), fi = fk && ae.dataset[fk];
+  $('rows').innerHTML = !found.length ? '<div class="empty">مفيش صفوف للأساس في الخرج في الملف ده.</div>'
+    : (N.length ? `<section class="need"><h2>${needTxt(N.length)}</h2>${N.map(([r, i]) => needCard(r, i, dBad.get(r), open(r))).join('')}</section>`
+      : s.fk || s.fd ? '' : excel ? '<div class="calm">✔ مفيش صفوف محتاجة قرارك</div>' : '<div class="calm i">ارفع ملف الإكسيل عشان الأداة تراجع المقايسات وتكتب الاستشاري والكود.</div>')
+    + days.map(d => { const q = rest.filter(([r]) => dk(r) === d); if (!q.length) return ''; const e = eff(q[0][0]); return `<h2 class="gd">${e ? DAYS[e.getDay()] : 'من غير تاريخ'}<small>${e ? `${e.getDate()} ${MON[e.getMonth()]} · ` : ''}${nRows(q.length)}</small></h2><div class="list">${q.map(([r, i]) => open(r) ? rowEdit(r, i) : rowView(r, i)).join('')}</div>`; }).join('');
+  const go = (o && o.focus) || fk, gi = o && o.focus ? found.indexOf(o.r) : fi;
+  if (go) { const el = $('rows').querySelector(`[data-${go}="${gi}"]`); if (el) { el.focus({preventScroll: !(o && o.focus)}); if (o && o.focus && el.select) el.select(); } }
+  if (o && o.r) { const el = $('rows').querySelector(`[data-row="${found.indexOf(o.r)}"]`); if (el) { el.scrollIntoView({block: 'nearest'}); el.classList.add('flash'); } }
+  $('exp').disabled = !found.length;
+  updSum(); paintStat(); schedPv();
 }
-for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => { mode = b.dataset.m; SS('mvw_tab', mode); render(); });
+function paintStat(t, c, view) {
+  const s = ST[mode], el = $('eStat');
+  if (t === undefined) { t = s.saved || (s.stale ? '⚠ عدّلت بعد آخر تصدير — صدّر تاني' : s.need ? 'لسه فيه ' + needTxt(s.need) : ''); c = s.saved ? 'ok' : s.stale ? 'err' : ''; }
+  el.textContent = t; el.className = 'st ' + (c || '');
+  if (view) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'اعرضه'; b.onclick = () => openBig(view, 'جدول الأسبوع'); el.append(' ', b); }
+}
+// التعديل بالماوس: نستنى لحد ما يرفع إيده عشان الضغطة على الزرار ما تضيعش وقت إعادة الرسم
+let ptr = false, later = null;
+addEventListener('pointerdown', () => { ptr = true; }, true);
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { ptr = false; if (later) { const o = later; later = null; setTimeout(() => render(o)); } }, true);
+const soon = o => { if (ptr) later = o || {}; else setTimeout(() => render(o)); };
+
+/* معاينة حية: بتتبني من نفس كود التصدير، وآخر نسخة بتتحفظ فالتصدير يبقى فوري */
+let exQ = Promise.resolve(), pvT = 0, pvN = 0;
+function makePdf(m) {
+  const s = ST[m];
+  const p = exQ.then(async () => {
+    while (!s.pv || s.pv.rev !== s.rev) { const rev = s.rev; s.pv = {rev, bytes: await exportPdf(s)}; }
+    return s.pv.bytes;
+  });
+  exQ = p.catch(() => {}); return p;
+}
+async function paintPages(bytes, box, width, alive) {
+  const task = pdfjs.getDocument({data: bytes.slice()});
+  try {
+    const doc = await task.promise, out = [];
+    for (let p = 1; p <= doc.numPages; p++) {
+      const page = await doc.getPage(p), v1 = page.getViewport({scale: 1}), vp = page.getViewport({scale: Math.min(3, width * Math.min(2, devicePixelRatio || 1) / v1.width)});
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
+      if (!alive()) return false;
+      out.push(c);
+    }
+    box.replaceChildren(...out); return true;
+  } finally { task.destroy(); }
+}
+const wide = matchMedia('(min-width:1100px)');
+wide.addEventListener('change', () => schedPv());
+function schedPv() {
+  clearTimeout(pvT); const s = ST[mode];
+  if (!wide.matches || !s.bytes || s.err) return;
+  if (s.shown === s.rev && $('pv').dataset.m === mode) return;
+  if (s.slow) { $('pvS').innerHTML = '<button type="button" id="pvGo">حدّث المعاينة</button>'; $('pvGo').onclick = livePv; return; }
+  $('pvS').textContent = 'بتتحدّث…'; pvT = setTimeout(livePv, 700);
+}
+async function livePv() {
+  const m = mode, s = ST[m], n = ++pvN, rev = s.rev, t = performance.now(), box = $('pvCard'), top = $('pv').dataset.m === m ? box.scrollTop : 0;
+  try {
+    const bytes = await makePdf(m), ok = () => n === pvN && m === mode && rev === s.rev;
+    if (!ok() || !await paintPages(bytes, $('pv'), $('pv').clientWidth || 560, ok)) return;
+    $('pv').dataset.m = m; s.shown = rev; box.scrollTop = top; $('pvS').textContent = (n => n === 1 ? 'صفحة' : n === 2 ? 'صفحتين' : n + ' صفحات')($('pv').children.length) + ' · دوس للتكبير';
+    s.slow = performance.now() - t > 5000;
+  } catch (e) { console.error(e); $('pvS').textContent = 'المعاينة ما اشتغلتش'; }
+}
+let bigN = 0;
+async function openBig(bytes, title, at) {
+  const n = ++bigN; $('bigT').textContent = title; $('big').hidden = false; $('bigP').innerHTML = '<p style="color:#fff">لحظة…</p>';
+  try { if (await paintPages(await bytes, $('bigP'), Math.max(1100, innerWidth), () => n === bigN && !$('big').hidden) && at) $('bigP').children[at]?.scrollIntoView(); }
+  catch (e) { console.error(e); $('bigP').innerHTML = '<p style="color:#fff">المعاينة ما اشتغلتش.</p>'; }
+}
+function closeBig() { bigN++; $('big').hidden = true; $('bigP').innerHTML = ''; }
+$('bigX').onclick = closeBig;
+$('pv').addEventListener('click', e => { const i = [...$('pv').children].indexOf(e.target); if (i >= 0) openBig(makePdf(mode), 'الـ PDF زي ما هيطلع', i); });
+$('pvBtn').onclick = () => openBig(makePdf(mode), 'الـ PDF زي ما هيطلع');
+
+for (const m of ['MV', 'LV']) $('tab' + m).addEventListener('click', () => { if (!ST[m].bytes) { $('allIn').click(); return; } mode = m; render(); });
+$('pick').onclick = $('xChip').onclick = () => $('allIn').click();
+$('week').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { const s = ST[mode]; s.fd = s.fd === b.dataset.day ? null : b.dataset.day; render(); } });
+$('flt').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { const s = ST[mode]; s.fk = b.dataset.k || null; if (!s.fk) s.fd = null; render(); } });
 $('rows').addEventListener('change', e => {
-  const t = e.target;
+  const t = e.target, was = t.dataset.ef ? needWhy(ST[mode].found[+t.dataset.ef]) : '';
   if (t.dataset.nf || t.dataset.ef) {
     const k = t.dataset.nf ? 'n' : 'e', r = ST[mode].found[+(t.dataset.nf || t.dataset.ef)];
     const v = t.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''), orig = k === 'n' ? r.notifiOrig : r.estOrig;
@@ -923,54 +1067,107 @@ $('rows').addEventListener('change', e => {
     if (fixed) f[k] = v; else delete f[k];
     if (f.n || f.e) numFix[key] = f; else delete numFix[key];
     SS('mvw_numfix', numFix);
-    if (r.kind === 'y') { const n = noteFor(r, mode); if (!n.miss) { r.note = n.text; r.miss = false; } else if (!r.note) r.miss = true; }
-    ST[mode].out = null; ST[mode].saved = ''; render(); return;
+    setRs(r, mode, k === 'e' ? {ok: undefined, note: undefined} : {ok: undefined}); setNote(r, mode);
+    if (was && !needWhy(r)) ST[mode].ed = null;   // اتحلّت: نقفل التعديل
+    dirty(); soon({r}); return;
   }
-  if (t.dataset.i) { ST[mode].found[+t.dataset.i].on = t.checked; updSum(); }
+  if (t.dataset.i) { const r = ST[mode].found[+t.dataset.i]; r.on = t.checked; setRs(r, mode, {off: !t.checked}); dirty(); soon(); }
   if (t.dataset.d && t.value) {
     const r = ST[mode].found[+t.dataset.d]; const [y, mo, d] = t.value.split('-').map(Number);
     setDate(r, new Date(y, mo - 1, d));
   }
 });
-$('dWarn').addEventListener('click', e => {
-  const f = e.target.closest('button[data-dfix]'), g = e.target.closest('button[data-dign]'), found = ST[mode].found;
-  if (f) { const [y, mo, d] = f.dataset.v.split('-').map(Number); setDate(found[+f.dataset.dfix], new Date(y, mo - 1, d)); }
-  else if (g) { const r = found[+g.dataset.dign]; dIgn[mode + (r.notifiOrig || r.notifi) + iso(eff(r))] = 1; SS('ws_date_ign', dIgn); render(); }
-});
 $('warn').addEventListener('click', e => {
   const b = e.target.closest('button[data-add]'); if (!b) return;
   const s = ST[mode], r = s.sus.splice(+b.dataset.add, 1)[0];
   r.kind = PROFILES[mode].kind(r); r.forced = true; r.on = true; r.no = false; r.noBy = ''; saveNo(r, mode);
-  if (r.kind === 'y') { const n = noteFor(r, mode); r.note = n.text; r.miss = n.miss; }
+  if (r.sq) r.sq.row = r;
+  setRs(r, mode, {forced: true}); setNote(r, mode);
   s.found.push(r); s.found.sort((a, b2) => a.page - b2.page || b2.top - a.top);
-  s.out = null; s.saved = ''; render();
+  dirty(); render({r});
 });
-$('rows').addEventListener('click', e => {
+$('rows').addEventListener('click', async e => {
+  const found = ST[mode].found, f = e.target.closest('button[data-dfix]'), g = e.target.closest('button[data-dign]'), ed = e.target.closest('button[data-edit]');
+  if (ed) { const r = found[+ed.dataset.edit]; ST[mode].ed = noKey(r, mode); render({r, focus: ed.dataset.f}); return; }
+  if (e.target.closest('button[data-done]')) { const r = found[+e.target.closest('button').dataset.done]; ST[mode].ed = null; render({r}); return; }
+  if (f) { const [y, mo, d] = f.dataset.v.split('-').map(Number); setDate(found[+f.dataset.dfix], new Date(y, mo - 1, d)); return; }
+  if (g) { const r = found[+g.dataset.dign]; dIgn[mode + (r.notifiOrig || r.notifi) + iso(eff(r))] = 1; SS('ws_date_ign', dIgn); render({r}); return; }
+  const k = e.target.closest('button[data-ok]'), u = e.target.closest('button[data-un]');
+  if (k) { const r = found[+k.dataset.ok]; ST[mode].ed = null; setRs(r, mode, {ok: true}); render({r}); return; }
+  if (u) { const r = ST[mode].found[+u.dataset.un]; setRs(r, mode, {forced: undefined, note: undefined, off: undefined, ok: undefined}); r.no = false; saveNo(r, mode); dirty(); await analyze(mode); render(); return; }
   const b = e.target.closest('button[data-no]'); if (!b) return;
   const s = ST[mode], r = s.found[+b.dataset.no];
   r.no = !r.no; if (r.no) r.on = true; else r.noBy = '';
-  saveNo(r, mode); s.out = null; s.saved = ''; render();
+  s.ed = null; saveNo(r, mode); dirty(); render({r});
 });
 $('rows').addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.nb) { const r = ST[mode].found[+t.dataset.nb]; r.noBy = t.value; saveNo(r, mode); return; }
+  if (t.dataset.nb) { const r = ST[mode].found[+t.dataset.nb]; r.noBy = t.value; saveNo(r, mode); dirty(); return; }
   if (!t.dataset.n) return;
-  const r = ST[mode].found[+t.dataset.n]; r.note = t.value; t.classList.toggle('miss', r.miss && !t.value);
+  const r = ST[mode].found[+t.dataset.n]; r.note = t.value; t.classList.toggle('miss', r.miss && !t.value); dirty();
+  setRs(r, mode, {note: t.value === noteFor(r, mode).text ? undefined : t.value});
   if (r.miss) { manual[r.est || r.notifi] = t.value; SS('mvw_manual', manual); }
 });
-$('pIn').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  const m = mode, s = ST[m];
-  s.name = f.name; s.err = ''; s.saved = ''; s.out = null;
-  $('pStat').textContent = 'بقرا الملف…'; $('pStat').className = 'st';
+async function loadPdf(f, m, bytes) {
+  const s = ST[m];
+  s.name = f.name; s.err = ''; s.saved = ''; s.stale = false; s.mapAsked = false; s.ed = s.fk = s.fd = null; s.slow = false;
+  $('st' + m).textContent = 'بقرا الملف…'; $('st' + m).className = 'st';
   try {
-    s.bytes = new Uint8Array(await f.arrayBuffer()); await analyze(m);
+    s.bytes = bytes; await analyze(m);
     if (!s.week) s.week = (f.name.match(/WEEK\D{0,3}(\d{1,2})/i) || f.name.match(/(\d{1,2})\D{0,3}WEEK/i) || [])[1] || '';
-    if (!s.found.length && !s.week) s.err = `الملف ده مش شبه جدول ${m} — اتأكد إنك في التبويب الصح.`;
-  } catch (err) { console.error(err); s.err = 'مش عارف أقرا الـ PDF ده: ' + err.message; }
-  e.target.value = '';
-  if (m === mode) render();
-});
+    if (!s.found.length && !s.seq.length) s.err = `${f.name}: مش لاقي فيه جدول ${m}`;
+  } catch (err) { console.error(err); s.err = `مش عارف أقرا ${f.name}: ${err.message}`; }
+}
+/* v29: الأداة بتعرف الملف MV ولا LV من عنوان الملف، وبعدها من عناوين الأعمدة، وبعدها من اسم الملف */
+async function pdfKind(bytes, name) {
+  const doc = await pdfjs.getDocument({data: bytes.slice()}).promise;
+  let t = [];
+  for (let p = 1; p <= Math.min(2, doc.numPages); p++) t.push(...textItems(await doc.getPage(p).then(g => g.getTextContent())).map(i => i.s));
+  const n = a => a.filter(re => t.some(x => re.test(x))).length, all = t.join(' ');
+  const mv = n([/^PRIM\b/i, /^FDR\b/i, /^CONSLT\b/i, /^CONTR$/i]), lv = n([/^S\.\s?S\.?$/i, /^SH-DATE/i, /^T:\s?ST/i, /^SCHEME$/i, /^NOTIF$/i]);
+  const a = /\bMV\s+Weekly|جهد\s+متوسط/i.test(all), b = /\bLV\s+Weekly|جهد\s+منخفض/i.test(all);
+  if (a !== b) return a ? 'MV' : 'LV';
+  if (Math.max(mv, lv) >= 2 && mv !== lv) return mv > lv ? 'MV' : 'LV';
+  const c = /(^|[^A-Z])MV([^A-Z]|$)/i.test(name), d = /(^|[^A-Z])LV([^A-Z]|$)/i.test(name);
+  return c !== d ? (c ? 'MV' : 'LV') : null;
+}
+let busy = Promise.resolve();
+function takeFiles(list) { const fs = [...list]; if (fs.length) busy = busy.then(() => doFiles(fs)).catch(e => console.error(e)); }
+async function doFiles(fs) {
+  const got = [], ask = $('ask'); ask.innerHTML = '';
+  const say = t => { const d = document.createElement('div'); d.className = 'ask'; d.textContent = t; ask.append(d); return d; };
+  // الإكسيل الأول عشان المراجعة تطلع صح من أول مرة
+  for (const f of fs.filter(f => /\.xls[xm]$/i.test(f.name))) await loadExcel(f);
+  for (const f of fs.filter(f => !/\.xls[xm]$/i.test(f.name))) {
+    if (!/\.pdf$/i.test(f.name)) { say(`${f.name}: الأداة بتقرا PDF وإكسيل (xlsx) بس.`); continue; }
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer()), m = await pdfKind(bytes, f.name);
+      if (m) { if (got.includes(m)) say(`فيه أكتر من جدول ${m} — فتحت آخر واحد: ${f.name}`); await loadPdf(f, m, bytes); got.push(m); continue; }
+      const d = say(`${f.name} — الملف ده MV ولا LV؟`);
+      for (const k of ['MV', 'LV']) { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.onclick = async () => { d.remove(); await loadPdf(f, k, bytes); mode = k; render(); }; d.append(b); }
+    } catch (err) { say(`مش عارف أقرا ${f.name}: ${err.message}`); }
+  }
+  if (got.length && !got.includes(mode)) mode = got[0];
+  render();
+}
+$('allIn').addEventListener('change', e => { takeFiles(e.target.files); e.target.value = ''; });
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); takeFiles(e.dataTransfer.files); });
+function paintFiles() {
+  $('files').classList.toggle('has', !!(ST.MV.bytes || ST.LV.bytes));
+  const x = $('xChip'); x.textContent = excel ? `الإكسيل ✔ ${excel.at.split('/').slice(0, 2).join('/')}` : 'الإكسيل +'; x.className = excel ? 'ok' : ''; x.title = excel ? `${excel.name} — اتحفظ ${excel.at}. دوس عشان ترفع واحد أحدث` : 'ارفع الإكسيل';
+  for (const m of ['MV', 'LV']) {
+    const s = ST[m], el = $('st' + m), b = $('tab' + m), n = s.cnt || 0, L = s.lost || [];
+    b.setAttribute('aria-pressed', m === mode && !!s.bytes); b.title = s.name || `ارفع جدول ${m}`;
+    if (s.err) { el.textContent = s.err; el.className = 'st err'; b.textContent = m + ' ⚠'; b.className = 'err'; }
+    else if (!s.bytes) { el.textContent = 'لسه ما اترفعش'; el.className = 'st idle'; b.textContent = m + ' +'; b.className = ''; }
+    else {
+      el.className = L.length ? 'st err' : 'st ok'; b.className = L.length ? 'err' : 'ok'; b.textContent = `${m} ${L.length ? '⚠' : '✔'} ${n}/${n + L.length}`;
+      el.textContent = L.length ? `⚠ ${s.name} — قريت ${n} صف من ${n + L.length}. اللي ما اتقروش، راجعهم بإيدك: ${L.map(x => `${x.n} (صفحة ${x.p})`).join('، ')}` : `${s.name} — اتقرا ✔ ${n} صف من ${n}`;
+    }
+  }
+}
 
 /* ---------- Export ---------- */
 /* v20: اختيار خط الملاحظات (بيتحفظ على الجهاز) */
@@ -982,8 +1179,8 @@ async function ensureNoteFont() { try { await document.fonts.load(`bold 44px "${
 $('noteFont').value = NOTE_FONT; if ($('noteFont').value !== NOTE_FONT) { NOTE_FONT = 'Tahoma'; $('noteFont').value = NOTE_FONT; }
 paintFontPrev();
 $('noteStyle').value = NOTE_STYLE;
-$('noteStyle').addEventListener('change', e => { NOTE_STYLE = e.target.value; SS('ws_note_style', NOTE_STYLE); for (const m of ['MV', 'LV']) { ST[m].out = null; ST[m].saved = ''; } });
-$('noteFont').addEventListener('change', async e => { NOTE_FONT = e.target.value; SS('ws_note_font', NOTE_FONT); await ensureNoteFont(); paintFontPrev(); });
+$('noteStyle').addEventListener('change', e => { NOTE_STYLE = e.target.value; SS('ws_note_style', NOTE_STYLE); dirty('MV'); dirty('LV'); });
+$('noteFont').addEventListener('change', async e => { NOTE_FONT = e.target.value; SS('ws_note_font', NOTE_FONT); dirty('MV'); dirty('LV'); await ensureNoteFont(); paintFontPrev(); });
 function notePng(text, st, day, note, dark) {
   const c = document.createElement('canvas'), x = c.getContext('2d'), fs = fontStack(NOTE_FONT);
   if (st === 'badge') {
@@ -1094,33 +1291,23 @@ async function exportPdf(s) {
   }
   return await doc.save();
 }
-async function preview(bytes) {
-  const doc = await pdfjs.getDocument({data: bytes.slice()}).promise;
-  $('pv').innerHTML = ''; $('pvCard').hidden = false;
-  for (let p = 1; p <= doc.numPages; p++) {
-    const page = await doc.getPage(p), vp = page.getViewport({scale: 2});
-    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
-    $('pv').appendChild(c);
-    await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
-  }
-}
 let dl = null;
 setTimeout(async () => { try { dl = await globalThis.claude?.use?.('downloads'); } catch { dl = null; } }, 0);
+async function saveFile(bytes, name) {
+  const blob = new Blob([bytes], {type: 'application/pdf'});
+  if (dl) { await dl.save({filename: name, data: blob}); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 $('exp').addEventListener('click', async () => {
   const m = mode, s = ST[m];
-  $('exp').disabled = true; $('eStat').textContent = 'بجهز الملف…'; $('eStat').className = 'st';
+  $('exp').disabled = true; paintStat('بجهز الملف…');
   try {
-    const out = await exportPdf(s);
-    const name = (s.name.replace(/\.pdf$/i, '') || `${m}-WEEK-${s.week}`) + ' - ASAS.pdf';
-    if (dl) { await dl.save({filename: name, data: new Blob([out], {type: 'application/pdf'})}); }
-    else {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], {type: 'application/pdf'}));
-      a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    }
-    s.out = out; s.saved = `اتصدّر: ${name}`;
-    if (m === mode) { $('eStat').textContent = s.saved; $('eStat').className = 'st ok'; preview(out); }
-  } catch (err) { console.error(err); $('eStat').textContent = 'حصلت مشكلة في التصدير: ' + err.message; $('eStat').className = 'st err'; }
+    const out = await makePdf(m), name = (s.name.replace(/\.pdf$/i, '') || `${m}-WEEK-${s.week}`) + ' - ASAS.pdf';
+    await saveFile(out, name);
+    s.stale = false; s.saved = `اتصدّر: ${name}` + (s.need ? ` — خد بالك: لسه فيه ${needTxt(s.need)}` : '');
+    if (m === mode) paintStat();
+  } catch (err) { console.error(err); paintStat('حصلت مشكلة في التصدير: ' + err.message, 'err'); }
   $('exp').disabled = false;
 });
 /* ---------- Weekly summary table ---------- */
@@ -1136,14 +1323,14 @@ const nearUsed = c => ['y', 'p', 'b'].some(k => { const a = hueOf(c), b = hueOf(
 const palFor = k => k === 'x' ? PALX.filter(c => c === uCol.x || !nearUsed(c)) : PAL;
 let uCol = Object.assign({}, DEF_COL, LS('ws_colors') || {}), palK = null;
 const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-function applyCols() { for (const k of ['y', 'p', 'b', 'x']) { KCOL[k] = uCol[k]; COL[k] = hex3(uCol[k]); document.documentElement.style.setProperty('--' + k, uCol[k]); } }
+function applyCols() { for (const k of ['y', 'p', 'b', 'x']) { KCOL[k] = uCol[k]; COL[k] = hex3(uCol[k]); document.documentElement.style.setProperty('--' + k, uCol[k]); const h = hueOf(uCol[k]); document.documentElement.style.setProperty(`--${k}2`, h === null ? '#9fb0b8' : `hsl(${Math.round(h)} 74% 62%)`); } }
 function paintPal() {
   const p = $('pal'); p.hidden = !palK; if (!palK) return;
   p.innerHTML = `<b>لون ${KNAME[palK]}:</b>` + palFor(palK).map(c => `<button type="button" data-c="${c}" style="background:${c}" class="${uCol[palK] === c ? 'on' : ''}" title="${c}"></button>`).join('') + `<button type="button" class="rst" data-c="${DEF_COL[palK]}">الافتراضي</button>`;
 }
 applyCols();
 document.querySelector('.legend').addEventListener('click', e => { const b = e.target.closest('.pk'); if (!b) return; palK = palK === b.dataset.k ? null : b.dataset.k; paintPal(); });
-$('pal').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b || !palK) return; uCol[palK] = b.dataset.c; SS('ws_colors', uCol); applyCols(); paintPal(); for (const m of ['MV', 'LV']) { ST[m].out = null; ST[m].saved = ''; } });
+$('pal').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b || !palK) return; uCol[palK] = b.dataset.c; SS('ws_colors', uCol); applyCols(); paintPal(); dirty('MV'); dirty('LV'); });
 function sumRows() {
   const out = [];
   for (const m of ['MV', 'LV']) for (const r of ST[m].found || []) {
@@ -1157,12 +1344,10 @@ function sumRows() {
   return out.sort((a, b) => (a.d || 0) - (b.d || 0) || a.t.localeCompare(b.t) || a.m.localeCompare(b.m));
 }
 function updSum() {
-  const n = sumRows().length, has = ST.MV.bytes || ST.LV.bytes;
-  $('sumBtn').disabled = !n;
-  if (has) $('sumStat').textContent = `${n} تطفية للأساس في الخرج (MV ${(ST.MV.found || []).filter(r => r.on && !r.no).length} — LV ${(ST.LV.found || []).filter(r => r.on && !r.no).length})`;
+  $('sumBtn').disabled = !sumRows().length;
 }
 const fmtD = d => d ? `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}` : '';
-const showDate = r => { const d = eff(r); if (!d || !r.dFix) return r.date; const p = n => String(n).padStart(2, '0'); return r.date.includes('.') ? `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}` : `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`; };
+const showDate = r => { const d = eff(r); if (!d || !r.dFix) return r.date; const p = n => String(n).padStart(2, '0'); if (/^\d{4}-/.test(r.date)) return iso(d); return r.date.includes('.') ? `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}` : `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`; };
 let LOGO = null;
 { const im = new Image(); im.onload = () => { LOGO = im; }; im.crossOrigin = 'anonymous'; im.src = 'https://raw.githubusercontent.com/Moataz-Masaref/Precommissioning-Test/main/asas-logo.png'; }
 async function summaryPdf() {
@@ -1274,29 +1459,24 @@ async function summaryPdf() {
   return {bytes: await out.save(), name: `ASAS Kharj - Week ${wk}`.trim() + '.pdf'};
 }
 $('sumBtn').addEventListener('click', async () => {
-  $('sumBtn').disabled = true;
+  $('sumBtn').disabled = true; paintStat('بجهز جدول الأسبوع…');
   try {
     const res = await summaryPdf(); if (!res) return;
-    const blob = new Blob([res.bytes], {type: 'application/pdf'});
-    if (dl) await dl.save({filename: res.name, data: blob});
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = res.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
-    $('sumStat').textContent = `اتصدّر: ${res.name}`;
-    preview(res.bytes);
-  } catch (err) { console.error(err); $('sumStat').textContent = 'حصلت مشكلة: ' + err.message; }
-  $('sumBtn').disabled = false;
+    await saveFile(res.bytes, res.name); paintStat(`اتصدّر: ${res.name}`, 'ok', res.bytes);
+  } catch (err) { console.error(err); paintStat('حصلت مشكلة: ' + err.message, 'err'); }
+  finally { $('sumBtn').disabled = false; }
 });
 
 /* v24: ملخص شكل الجدول + شاشة ربط الأعمدة */
 function paintLayout(s) {
   const el = $('lay'), L = s.layout;
-  if (!s.bytes || s.err || !L || !L.cols) { el.hidden = true; return; }
+  if (!s.bytes || s.err || !L || !L.cols) { el.hidden = true; $('mapOpen').hidden = true; $('layInfo').textContent = s.bytes && mode === 'LV' ? 'جدول LV بالشكل المعروف.' : 'ارفع الجدول الأول.'; return; }
   const has = k => L.cols.find(c => c.k === k);
   const miss = REQ.filter(k => !has(k));
-  el.hidden = false; el.className = 'lay' + (miss.length ? ' warn' : '');
-  const chip = k => { const c = has(k); return `<span class="${c ? '' : 'no'}">${c ? '✓' : '✗'} ${FLABEL[k]}${c && c.auto ? ' <i>(من المحتوى)</i>' : ''}${c && c.saved ? ' <i>(محفوظ)</i>' : ''}</span>`; };
-  el.innerHTML = (miss.length ? `<b>⚠️ مش لاقي ${miss.map(k => FLABEL[k]).join(' و')} في الجدول ده — اربط الأعمدة عشان النتيجة تبقى صح.</b>` : `🧩 شكل الجدول اتعرف (${L.cols.length} عمود)${LAYOUTS[L.fp] ? ' — بالربط المحفوظ' : ' تلقائي'}`) +
-    `<div class="chips">${REQ.map(chip).join('')}${has('office') ? chip('office') : ''}</div><button type="button" id="mapOpen">ربط الأعمدة يدوي</button>`;
-  $('mapOpen').onclick = openMap;
+  el.hidden = !miss.length;
+  $('layInfo').textContent = miss.length ? `مش لاقي ${miss.map(k => FLABEL[k]).join(' و')}` : `شكل جدول ${mode} اتعرف (${L.cols.length} عمود)${LAYOUTS[L.fp] ? ' بالربط المحفوظ' : ' لوحده'}.`;
+  $('mapOpen').hidden = false;
+  if (miss.length) { el.innerHTML = `<b>⚠️ مش لاقي ${miss.map(k => FLABEL[k]).join(' و')} في الجدول ده — اربط الأعمدة عشان النتيجة تبقى صح.</b><br><button type="button">ربط الأعمدة</button>`; el.querySelector('button').onclick = openMap; }
   if (miss.length && !s.mapAsked) { s.mapAsked = true; setTimeout(openMap, 300); }
 }
 const colKey = c => c.label ? normL(c.label) : '@' + Math.round(c.c / 5) * 5;
@@ -1308,6 +1488,11 @@ function openMap() {
   $('mapDlg').hidden = false;
 }
 $('mapRows').addEventListener('change', e => { const t = e.target; if (t.tagName === 'SELECT') t.classList.toggle('req', REQ.includes(t.value)); });
+$('mapOpen').onclick = () => { $('setDlg').hidden = true; openMap(); };
+$('setOpen').onclick = () => { $('setDlg').hidden = false; };
+$('setClose').onclick = () => { $('setDlg').hidden = true; };
+$('setDlg').addEventListener('click', e => { if (e.target.id === 'setDlg') $('setDlg').hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape') { $('setDlg').hidden = true; $('mapDlg').hidden = true; closeBig(); } });
 $('mapClose').onclick = () => { $('mapDlg').hidden = true; };
 $('mapDlg').addEventListener('click', e => { if (e.target.id === 'mapDlg') $('mapDlg').hidden = true; });
 $('mapSave').onclick = async () => {
@@ -1320,7 +1505,7 @@ $('mapSave').onclick = async () => {
   $('mapDlg').hidden = true; await reAnalyze();
 };
 $('mapReset').onclick = async () => { const L = ST[mode].layout; if (L) { delete LAYOUTS[L.fp]; SS('ws_layouts', LAYOUTS); } $('mapDlg').hidden = true; await reAnalyze(); };
-async function reAnalyze() { const s = ST[mode]; if (!s.bytes) return; $('pStat').textContent = 'بعيد قراءة الجدول…'; try { await analyze(mode); } catch (e) { s.err = 'مش عارف أقرا الـ PDF ده: ' + e.message; } s.mapAsked = true; s.out = null; s.saved = ''; render(); }
+async function reAnalyze() { const s = ST[mode]; if (!s.bytes) return; $('st' + mode).textContent = 'بعيد قراءة الجدول…'; try { await analyze(mode); } catch (e) { s.err = 'مش عارف أقرا الـ PDF ده: ' + e.message; } s.mapAsked = true; dirty(); render(); }
 mode = 'MV';   // الأداة دايماً تفتح على MV
 render();
 showExcel();
