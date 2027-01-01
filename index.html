@@ -617,9 +617,8 @@ async function pageRowsV2(page, P, prev) {
 }
 async function pageRows(page, P, prev) {
   if (P === PROFILES.LV) {
-    // LV: الطريقة القديمة المجرّبة الأول، ولو مانفعتش (شكل جديد) المحرك العام
-    const o = await pageRowsOld(page, P); if (o.rows.length) return {...o, layout: prev};
-    try { return await pageRowsV2(page, P, prev); } catch (e) { return {...o, layout: prev}; }
+    // LV: زي ما هو بالطريقة القديمة (لحد ما ينزل شكل LV جديد)
+    const o = await pageRowsOld(page, P); return {...o, layout: null};
   }
   try { const r = await pageRowsV2(page, P, prev); if (r.rows.length) return r; } catch (e) { console.warn('v24 engine', e); }
   const o = await pageRowsOld(page, P); return {...o, layout: prev};
